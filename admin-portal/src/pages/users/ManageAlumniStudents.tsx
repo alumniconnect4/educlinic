@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios, { isAxiosError } from 'axios';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 
 interface UserRecord {
@@ -83,11 +83,19 @@ export default function ManageAlumniStudents() {
   const [isLoading, setIsLoading] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
+  const [searchParams] = useSearchParams();
+  const initialRoleParam = searchParams.get('role');
+  const initialSchoolParam = searchParams.get('school');
+
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'USER' | 'ALUMNI'>(
-    'ALL'
+    initialRoleParam === 'USER' || initialRoleParam === 'ALUMNI'
+      ? initialRoleParam
+      : 'ALL'
   );
-  const [schoolFilter, setSchoolFilter] = useState('ALL');
+  const [schoolFilter, setSchoolFilter] = useState(
+    initialSchoolParam || 'ALL'
+  );
 
   // Pending Requests Count State
   const [pendingCount, setPendingCount] = useState(0);
