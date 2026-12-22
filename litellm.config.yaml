@@ -3,7 +3,15 @@ model_list:
     litellm_params:
       model: ollama_chat/qwen3
       api_base: http://qwen3:11434
+      reasoning_effort: "none"
+      num_thread: 12
+      max_tokens: 512
+      timeout: 180
   - model_name: openai/qwen3
     litellm_params:
       model: ollama_chat/qwen3
       api_base: http://qwen3:11434
+      reasoning_effort: "none"
+      num_thread: 12
+      max_tokens: 512
+      timeout: 180
