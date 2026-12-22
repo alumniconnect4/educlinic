@@ -99,13 +99,30 @@ services:
       - zookeeper
 
   qwen3:
-    image: ai/qwen3:latest
+    image: ollama/ollama:latest
     container_name: qwen3
     ports:
-      - "8080:8080"
+      - "11434:11434"
     volumes:
-      - qwen3_data:/app/data
-    restart: "no…"
+      - qwen3_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  qwen3-init:
+    image: ollama/ollama:latest
+    container_name: qwen3-init
+    depends_on:
+      qwen3:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://qwen3:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull qwen3"]
+    restart: "no"
 
   litellm:
     image: ghcr.io/berriai/litellm:main-latest
@@ -113,23 +130,22 @@ services:
     ports:
       - "4001:4001"
     volumes:
-      - ./config.yaml:/app/config.yaml:ro
+      - ./litellm.config.yaml:/app/config.yaml:ro
     environment:
-      - LITELLM_MASTER_KEY=env:${LITELLM_MASTER_KEY}
-      - REDIS_HOST=localhost
-      - REDIS_PORT=6379
-      - REDIS_PASSWORD=${REDIS_PASSWORD}     
-    command: 
-      - --model
-      - openai/qwen3
-      - --api_base
-      - http://qwen3:8080/v1
+      - REDIS_HOST=${DOCKER_REDIS_HOST:-redis}
+      - REDIS_PORT=${REDIS_PORT:-6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+    command:
+      - --config
+      - /app/config.yaml
       - --port
       - "4001"
     depends_on:
-      - redis
-      - qwen3
-    restart: "no"    
+      redis:
+        condition: service_healthy
+      qwen3:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
-  qwen3_data:    
+  qwen3_data:
