@@ -17,6 +17,7 @@ import {
   updateAdminProfile,
   changeAdminPassword,
   uploadAdminImage,
+  exportUsersData,
 } from '../controller/admin.controller.js';
 import {
   getOverviewStats,
@@ -68,6 +69,9 @@ router.delete(
   adminMiddleware,
   declinePendingRequest
 );
+
+// Super Admin Export Route
+router.get('/export-users', adminMiddleware, exportUsersData);
 
 // Analytics Routes
 router.get('/analytics/overview', adminMiddleware, getOverviewStats);

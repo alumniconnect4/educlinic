@@ -125,11 +125,11 @@ export const getAdmins = async (req: Request, res: Response) => {
         : {}),
       ...(search
         ? {
-            OR: [
-              { name: { contains: search, mode: 'insensitive' } },
-              { email: { contains: search, mode: 'insensitive' } },
-            ],
-          }
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { email: { contains: search, mode: 'insensitive' } },
+          ],
+        }
         : {}),
     };
 
@@ -450,11 +450,11 @@ export const getAlumniStudents = async (req: Request, res: Response) => {
         : { schoolCategory: adminSchool }),
       ...(search
         ? {
-            OR: [
-              { name: { contains: search, mode: 'insensitive' } },
-              { email: { contains: search, mode: 'insensitive' } },
-            ],
-          }
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { email: { contains: search, mode: 'insensitive' } },
+          ],
+        }
         : {}),
     };
 
@@ -817,11 +817,11 @@ export const getPendingRequests = async (req: Request, res: Response) => {
         : { schoolCategory: adminSchool }),
       ...(search
         ? {
-            OR: [
-              { name: { contains: search, mode: 'insensitive' } },
-              { email: { contains: search, mode: 'insensitive' } },
-            ],
-          }
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { email: { contains: search, mode: 'insensitive' } },
+          ],
+        }
         : {}),
     };
 
@@ -1142,5 +1142,61 @@ export const uploadAdminImage = async (req: Request, res: Response) => {
   } catch (err) {
     console.error('General admin upload error:', err);
     return res.status(500).json({ message: 'Image upload failed' });
+  }
+};
+
+export const exportUsersData = async (req: Request, res: Response) => {
+  try {
+    if (req.user?.role !== 'SUPER_ADMIN') {
+      return res
+        .status(403)
+        .json({ message: 'Forbidden: Super Admin access required' });
+    }
+
+    const typeParam = String(req.query.type || 'users').toLowerCase();
+    const roles: ('USER' | 'ALUMNI' | 'ADMIN' | 'SUPER_ADMIN')[] =
+      typeParam === 'admins'
+        ? ['ADMIN', 'SUPER_ADMIN']
+        : typeParam === 'students'
+          ? ['USER']
+          : typeParam === 'alumni'
+            ? ['ALUMNI']
+            : ['USER', 'ALUMNI'];
+
+    const records = await prisma.user.findMany({
+      where: {
+        role: { in: roles },
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        schoolCategory: true,
+        phoneNumber: true,
+        course: true,
+        batchFrom: true,
+        batchTo: true,
+        gender: true,
+        bio: true,
+        socialLink: true,
+        isVerified: true,
+        isDeveloper: true,
+        developerTitle: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+    return res.status(200).json({
+      data: records,
+      total: records.length,
+    });
+  } catch (err) {
+    console.error('Error exporting users data:', err);
+    return res.status(500).json({ message: 'Internal server error' });
   }
 };

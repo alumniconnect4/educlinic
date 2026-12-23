@@ -1,11 +1,18 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+import { toast } from 'sonner';
 import {
   Users,
   GraduationCap,
   ShieldCheck,
   Clock,
   RefreshCw,
+  Download,
+  ChevronDown,
+  FileSpreadsheet,
+  FileText,
+  Loader2,
 } from 'lucide-react';
 import {
   PieChart,
@@ -16,7 +23,32 @@ import {
 } from 'recharts';
 import { SchoolDistributionChart } from './SchoolDistributionChart';
 import { type SchoolStatItem } from '@/lib/analyticsColors';
+import {
+  downloadAsCsv,
+  downloadAsXlsx,
+  type SpreadsheetCell,
+} from '@/lib/exportSpreadsheet';
 import { Skeleton } from './ui/Skeleton';
+
+interface ExportUserRecord {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  schoolCategory?: string | null;
+  phoneNumber?: string | null;
+  course?: string | null;
+  batchFrom?: string | null;
+  batchTo?: string | null;
+  gender?: string | null;
+  bio?: string | null;
+  socialLink?: string | null;
+  isVerified: boolean;
+  isDeveloper?: boolean;
+  developerTitle?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export interface OverviewStats {
   users: number;
@@ -51,6 +83,165 @@ export function PlatformAnalytics({
   const navigate = useNavigate();
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
+  const [openMenu, setOpenMenu] = useState<'users' | 'admins' | null>(null);
+  const [exportingKey, setExportingKey] = useState<string | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target as Node)
+      ) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const formatRoleLabel = (role: string) => {
+    if (role === 'USER') return 'Student';
+    if (role === 'ALUMNI') return 'Alumni';
+    if (role === 'ADMIN') return 'Admin';
+    if (role === 'SUPER_ADMIN') return 'Super Admin';
+    return role;
+  };
+
+  const handleExport = async (
+    target: 'users' | 'admins',
+    format: 'xlsx' | 'csv'
+  ) => {
+    const key = `${target}-${format}`;
+    setOpenMenu(null);
+    setExportingKey(key);
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL;
+      const res = await axios.get<{ data: ExportUserRecord[]; total: number }>(
+        `${apiUrl}/admin-portal/export-users?type=${target}`,
+        { withCredentials: true }
+      );
+
+      const records = res.data?.data || [];
+      if (records.length === 0) {
+        toast.info(
+          target === 'admins'
+            ? 'No admin records available to export.'
+            : 'No user records available to export.'
+        );
+        return;
+      }
+
+      const dateStamp = new Date().toISOString().split('T')[0];
+
+      if (target === 'admins') {
+        const headers = [
+          'ID',
+          'Name',
+          'Email',
+          'Role',
+          'School',
+          'Phone Number',
+          'Gender',
+          'Verified',
+          'Social Link',
+          'Bio',
+          'Joined Date',
+        ];
+        const rows: SpreadsheetCell[][] = records.map((r) => [
+          r.id,
+          r.name,
+          r.email,
+          formatRoleLabel(r.role),
+          r.schoolCategory ? r.schoolCategory.replace(/_/g, ' ') : '',
+          r.phoneNumber || '',
+          r.gender || '',
+          r.isVerified ? 'Yes' : 'No',
+          r.socialLink || '',
+          r.bio || '',
+          new Date(r.createdAt).toLocaleDateString(),
+        ]);
+
+        if (format === 'xlsx') {
+          downloadAsXlsx(
+            headers,
+            rows,
+            `bfgi_admins_${dateStamp}.xlsx`,
+            'Admins'
+          );
+        } else {
+          downloadAsCsv(headers, rows, `bfgi_admins_${dateStamp}.csv`);
+        }
+        toast.success(
+          `Exported ${records.length} admin records as ${format.toUpperCase()}`
+        );
+      } else {
+        const headers = [
+          'ID',
+          'Name',
+          'Email',
+          'Role',
+          'School',
+          'Course',
+          'Batch From',
+          'Batch To',
+          'Phone Number',
+          'Gender',
+          'Verified',
+          'Developer',
+          'Developer Title',
+          'Social Link',
+          'Bio',
+          'Joined Date',
+        ];
+        const rows: SpreadsheetCell[][] = records.map((r) => [
+          r.id,
+          r.name,
+          r.email,
+          formatRoleLabel(r.role),
+          r.schoolCategory ? r.schoolCategory.replace(/_/g, ' ') : '',
+          r.course || '',
+          r.batchFrom || '',
+          r.batchTo || '',
+          r.phoneNumber || '',
+          r.gender || '',
+          r.isVerified ? 'Yes' : 'No',
+          r.isDeveloper ? 'Yes' : 'No',
+          r.developerTitle || '',
+          r.socialLink || '',
+          r.bio || '',
+          new Date(r.createdAt).toLocaleDateString(),
+        ]);
+
+        if (format === 'xlsx') {
+          downloadAsXlsx(
+            headers,
+            rows,
+            `bfgi_users_${dateStamp}.xlsx`,
+            'Users'
+          );
+        } else {
+          downloadAsCsv(headers, rows, `bfgi_users_${dateStamp}.csv`);
+        }
+        toast.success(
+          `Exported ${records.length} user records as ${format.toUpperCase()}`
+        );
+      }
+    } catch (err) {
+      console.error('Export failed:', err);
+      toast.error('Failed to export data. Please try again.');
+    } finally {
+      setExportingKey(null);
+    }
+  };
+
   const userTypeData = useMemo(
     () => [
       { name: 'Students', value: stats.users, color: '#84749f' },
@@ -69,7 +260,7 @@ export function PlatformAnalytics({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-300 pb-2">
         <h2 className="text-xl font-bold text-gray-800">Platform Analytics</h2>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2" ref={menuContainerRef}>
           {(stats.pendingRequests ?? 0) > 0 && (
             <Link
               to="/users/pending-requests"
@@ -78,6 +269,94 @@ export function PlatformAnalytics({
               <Clock className="w-3.5 h-3.5 text-amber-600" />
               <span>{stats.pendingRequests} Pending Requests</span>
             </Link>
+          )}
+
+          {isSuperAdmin && (
+            <>
+              {/* Export Users Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenu(openMenu === 'users' ? null : 'users')
+                  }
+                  disabled={exportingKey !== null}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium bg-white border border-gray-200 text-slate-600 hover:border-[#84749f]/50 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+                  title="Download students & alumni data (without passwords)"
+                >
+                  {exportingKey?.startsWith('users-') ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#84749f]" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 text-[#84749f]" />
+                  )}
+                  <span>Export Users</span>
+                  <ChevronDown className="w-3 h-3 text-gray-400" />
+                </button>
+
+                {openMenu === 'users' && (
+                  <div className="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-sm shadow-md py-1 z-30">
+                    <button
+                      type="button"
+                      onClick={() => handleExport('users', 'xlsx')}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#1ebda0]" />
+                      <span>Excel (.xlsx)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExport('users', 'csv')}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-[#84749f]" />
+                      <span>CSV (.csv)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Export Admins Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenMenu(openMenu === 'admins' ? null : 'admins')
+                  }
+                  disabled={exportingKey !== null}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-medium bg-white border border-gray-200 text-slate-600 hover:border-[#6ea2e6]/60 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-60"
+                  title="Download admins data (without passwords)"
+                >
+                  {exportingKey?.startsWith('admins-') ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6ea2e6]" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 text-[#6ea2e6]" />
+                  )}
+                  <span>Export Admins</span>
+                  <ChevronDown className="w-3 h-3 text-gray-400" />
+                </button>
+
+                {openMenu === 'admins' && (
+                  <div className="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-sm shadow-md py-1 z-30">
+                    <button
+                      type="button"
+                      onClick={() => handleExport('admins', 'xlsx')}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#1ebda0]" />
+                      <span>Excel (.xlsx)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExport('admins', 'csv')}
+                      className="w-full px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileText className="w-3.5 h-3.5 text-[#6ea2e6]" />
+                      <span>CSV (.csv)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
           )}
 
           {onRefresh && (
