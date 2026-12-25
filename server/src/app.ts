@@ -30,7 +30,7 @@ export const isOriginAllowed = (origin?: string): boolean => {
     'http://localhost:5174',
     'https://bfgiconnect.com',
     'https://app.bfgiconnect.com',
-    'https://admin.bfgiconnect.com'
+    'https://admin.bfgiconnect.com',
   ];
 
   if (allowedOrigins.includes(origin)) return true;

@@ -9,7 +9,11 @@ import {
 } from '../config/cache.js';
 import { parsePgInt } from '../utils/validation.js';
 import cloudinary from '../config/cloudinary.js';
-import { DEFAULT_AVATAR_URL, isBase64Image, validateImageFormat } from '../utils/constants.js';
+import {
+  DEFAULT_AVATAR_URL,
+  isBase64Image,
+  validateImageFormat,
+} from '../utils/constants.js';
 import { enqueueUserImageUpload } from '../services/queue.service.js';
 
 const formatCloudinaryAvatar = (
@@ -140,7 +144,10 @@ export const getAllUsers = async (req: Request, res: Response) => {
       avatarUrl: formatCloudinaryAvatar(u.avatarUrl, 160),
       isFollowed: followingIdsSet.has(u.id),
       isVerified: Boolean(
-        u.isVerified || u.isDeveloper || u.role === 'ADMIN' || u.role === 'SUPER_ADMIN'
+        u.isVerified ||
+        u.isDeveloper ||
+        u.role === 'ADMIN' ||
+        u.role === 'SUPER_ADMIN'
       ),
     }));
 
@@ -373,7 +380,11 @@ export const updateProfile = async (req: Request, res: Response) => {
         .status(400)
         .json({ message: 'Batch (To) must be 30 characters or less' });
     }
-    if (phoneNumber && typeof phoneNumber === 'string' && phoneNumber.length > 20) {
+    if (
+      phoneNumber &&
+      typeof phoneNumber === 'string' &&
+      phoneNumber.length > 20
+    ) {
       return res
         .status(400)
         .json({ message: 'Phone number must be 20 characters or less' });
@@ -402,7 +413,7 @@ export const updateProfile = async (req: Request, res: Response) => {
     ];
 
     const isAvatarBase64 = isBase64Image(avatarUrl);
-    let finalAvatarUrl = isAvatarBase64 ? undefined : avatarUrl;
+    const finalAvatarUrl = isAvatarBase64 ? undefined : avatarUrl;
 
     if (isAvatarBase64) {
       await enqueueUserImageUpload(

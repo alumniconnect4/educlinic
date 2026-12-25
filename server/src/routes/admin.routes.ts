@@ -18,6 +18,7 @@ import {
   changeAdminPassword,
   uploadAdminImage,
   exportUsersData,
+  registerAnyUser,
 } from '../controller/admin.controller.js';
 import {
   getOverviewStats,
@@ -27,7 +28,8 @@ import {
   getHelpTicketStats,
   getUserRegistrationAnalytics,
 } from '../controller/analytics.controller.js';
-import { adminMiddleware } from '../middleware/admin.middleware.js';
+import { authenticate } from '../middleware/authentication.js';
+import { requireRole } from '../middleware/authorization.js';
 import {
   createHelpTicket,
   getHelpTickets,
@@ -38,61 +40,146 @@ const router: express.Router = express.Router();
 
 router.post('/login', loginAdmin);
 router.get('/logout', logout);
+router.post(
+  '/register',
+  authenticate,
+  requireRole('SUPER_ADMIN'),
+  registerAnyUser
+);
 
 // Self Profile & Password Routes
-router.get('/profile', adminMiddleware, getAdminProfile);
-router.put('/profile', adminMiddleware, updateAdminProfile);
-router.put('/change-password', adminMiddleware, changeAdminPassword);
-router.post('/upload', adminMiddleware, uploadAdminImage);
+router.get('/profile', authenticate, requireRole('ADMIN'), getAdminProfile);
+router.put('/profile', authenticate, requireRole('ADMIN'), updateAdminProfile);
+router.put(
+  '/change-password',
+  authenticate,
+  requireRole('ADMIN'),
+  changeAdminPassword
+);
+router.post('/upload', authenticate, requireRole('ADMIN'), uploadAdminImage);
 
-// Admin Management Routes
-router.get('/admins', adminMiddleware, getAdmins);
-router.post('/admins', adminMiddleware, createAdmin);
-router.put('/admins/:id', adminMiddleware, updateAdmin);
-router.delete('/admins/:id', adminMiddleware, deleteAdmin);
+// Admin Management Routes (SUPER_ADMIN only)
+router.get('/admins', authenticate, requireRole('SUPER_ADMIN'), getAdmins);
+router.post('/admins', authenticate, requireRole('SUPER_ADMIN'), createAdmin);
+router.put(
+  '/admins/:id',
+  authenticate,
+  requireRole('SUPER_ADMIN'),
+  updateAdmin
+);
+router.delete(
+  '/admins/:id',
+  authenticate,
+  requireRole('SUPER_ADMIN'),
+  deleteAdmin
+);
 
 // Alumni & Students Management Routes
-router.get('/alumni-students', adminMiddleware, getAlumniStudents);
-router.post('/alumni-students', adminMiddleware, createAlumniStudent);
-router.put('/alumni-students/:id', adminMiddleware, updateAlumniStudent);
-router.delete('/alumni-students/:id', adminMiddleware, deleteAlumniStudent);
+router.get(
+  '/alumni-students',
+  authenticate,
+  requireRole('ADMIN'),
+  getAlumniStudents
+);
+router.post(
+  '/alumni-students',
+  authenticate,
+  requireRole('ADMIN'),
+  createAlumniStudent
+);
+router.put(
+  '/alumni-students/:id',
+  authenticate,
+  requireRole('ADMIN'),
+  updateAlumniStudent
+);
+router.delete(
+  '/alumni-students/:id',
+  authenticate,
+  requireRole('ADMIN'),
+  deleteAlumniStudent
+);
 
 // Pending Registration Requests Routes
-router.get('/pending-requests', adminMiddleware, getPendingRequests);
+router.get(
+  '/pending-requests',
+  authenticate,
+  requireRole('ADMIN'),
+  getPendingRequests
+);
 router.put(
   '/pending-requests/:id/approve',
-  adminMiddleware,
+  authenticate,
+  requireRole('ADMIN'),
   approvePendingRequest
 );
 router.delete(
   '/pending-requests/:id/decline',
-  adminMiddleware,
+  authenticate,
+  requireRole('ADMIN'),
   declinePendingRequest
 );
 
 // Super Admin Export Route
-router.get('/export-users', adminMiddleware, exportUsersData);
+router.get(
+  '/export-users',
+  authenticate,
+  requireRole('SUPER_ADMIN'),
+  exportUsersData
+);
 
 // Analytics Routes
-router.get('/analytics/overview', adminMiddleware, getOverviewStats);
-router.get('/analytics/school/:role', adminMiddleware, getRoleSchoolStats);
-router.get('/analytics/recent-events', adminMiddleware, getRecentEvents);
-router.get('/analytics/community', adminMiddleware, getCommunityStats);
-router.get('/analytics/help-tickets', adminMiddleware, getHelpTicketStats);
+router.get(
+  '/analytics/overview',
+  authenticate,
+  requireRole('ADMIN'),
+  getOverviewStats
+);
+router.get(
+  '/analytics/school/:role',
+  authenticate,
+  requireRole('ADMIN'),
+  getRoleSchoolStats
+);
+router.get(
+  '/analytics/recent-events',
+  authenticate,
+  requireRole('ADMIN'),
+  getRecentEvents
+);
+router.get(
+  '/analytics/community',
+  authenticate,
+  requireRole('ADMIN'),
+  getCommunityStats
+);
+router.get(
+  '/analytics/help-tickets',
+  authenticate,
+  requireRole('ADMIN'),
+  getHelpTicketStats
+);
 router.get(
   '/analytics/user-registrations',
-  adminMiddleware,
+  authenticate,
+  requireRole('ADMIN'),
   getUserRegistrationAnalytics
 );
 
 // Help Tickets management routes
 router.post('/help-tickets', createHelpTicket); // Public endpoint for submitting tickets
-router.get('/help-tickets', adminMiddleware, getHelpTickets); // Admin endpoint for listing tickets
+router.get('/help-tickets', authenticate, requireRole('ADMIN'), getHelpTickets); // Admin endpoint for listing tickets
 router.patch(
   '/help-tickets/:id/status',
-  adminMiddleware,
+  authenticate,
+  requireRole('ADMIN'),
   updateHelpTicketStatus
 ); // Admin endpoint for updating status
-router.put('/help-tickets/:id/status', adminMiddleware, updateHelpTicketStatus);
+router.put(
+  '/help-tickets/:id/status',
+  authenticate,
+  requireRole('ADMIN'),
+  updateHelpTicketStatus
+);
 
 export default router;

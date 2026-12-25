@@ -127,7 +127,9 @@ export const getAllAlbums = async (req: Request, res: Response) => {
             OR: [
               { name: { contains: search, mode: 'insensitive' as const } },
               { category: { contains: search, mode: 'insensitive' as const } },
-              { description: { contains: search, mode: 'insensitive' as const } },
+              {
+                description: { contains: search, mode: 'insensitive' as const },
+              },
             ],
           }
         : {};
@@ -154,7 +156,10 @@ export const getAllAlbums = async (req: Request, res: Response) => {
         prisma.album.count({ where }),
       ]);
     } catch (relationErr) {
-      console.warn('getAllAlbums full query failed, attempting fallback query:', relationErr);
+      console.warn(
+        'getAllAlbums full query failed, attempting fallback query:',
+        relationErr
+      );
       const simpleWhere = search
         ? {
             OR: [
@@ -236,7 +241,10 @@ export const getAlbumById = async (req: Request, res: Response) => {
         },
       });
     } catch (queryErr) {
-      console.warn('getAlbumById full query failed, attempting fallback query:', queryErr);
+      console.warn(
+        'getAlbumById full query failed, attempting fallback query:',
+        queryErr
+      );
       album = await prisma.album.findUnique({
         where: { id },
         include: {

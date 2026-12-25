@@ -85,12 +85,6 @@ export const logout = async (req: Request, res: Response) => {
 
 export const getAdmins = async (req: Request, res: Response) => {
   try {
-    if (req.user?.role !== 'SUPER_ADMIN') {
-      return res
-        .status(403)
-        .json({ message: 'Forbidden: Only Super Admin can view all admins' });
-    }
-
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 8;
     const search = (req.query.search as string) || '';
@@ -113,7 +107,6 @@ export const getAdmins = async (req: Request, res: Response) => {
       return res.status(200).json(cachedData);
     }
 
-    // @ts-ignore - Prisma mode typing
     const whereClause: any = {
       role: {
         in: ['ADMIN', 'SUPER_ADMIN'],
@@ -125,11 +118,11 @@ export const getAdmins = async (req: Request, res: Response) => {
         : {}),
       ...(search
         ? {
-          OR: [
-            { name: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-          ],
-        }
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
 
@@ -178,14 +171,112 @@ export const getAdmins = async (req: Request, res: Response) => {
   }
 };
 
-export const createAdmin = async (req: Request, res: Response) => {
+export const registerAnyUser = async (req: Request, res: Response) => {
   try {
-    if (req.user?.role !== 'SUPER_ADMIN') {
+    const {
+      name,
+      email,
+      password,
+      role,
+      schoolCategory,
+      phoneNumber,
+      course,
+      batchFrom,
+      batchTo,
+      avatarUrl,
+      bio,
+      gender,
+      socialLink,
+      isVerified,
+    } = req.body;
+
+    if (!name || !email || !password || !role) {
       return res
-        .status(403)
-        .json({ message: 'Forbidden: Only Super Admin can create admins' });
+        .status(400)
+        .json({ message: 'Name, email, password, and role are required' });
     }
 
+    const allowedRoles = ['USER', 'ALUMNI', 'ADMIN', 'SUPER_ADMIN'];
+    if (!allowedRoles.includes(role)) {
+      return res.status(400).json({ message: 'Invalid role specified' });
+    }
+
+    const existingUser = await prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      return res
+        .status(400)
+        .json({ message: 'User with this email already exists' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const isAvatarBase64 = isBase64Image(avatarUrl);
+    const finalAvatarUrl = isAvatarBase64
+      ? DEFAULT_AVATAR_URL
+      : avatarUrl?.trim() || DEFAULT_AVATAR_URL;
+
+    const newUser = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role,
+        isVerified: typeof isVerified === 'boolean' ? isVerified : true,
+        avatarUrl: finalAvatarUrl,
+        ...(schoolCategory ? { schoolCategory } : {}),
+        ...(phoneNumber
+          ? { phoneNumber: String(phoneNumber).replace(/[\s\-()+]/g, '') }
+          : {}),
+        ...(course ? { course: String(course).trim().slice(0, 50) } : {}),
+        ...(batchFrom
+          ? { batchFrom: String(batchFrom).trim().slice(0, 30) }
+          : {}),
+        ...(batchTo ? { batchTo: String(batchTo).trim().slice(0, 30) } : {}),
+        ...(bio ? { bio } : {}),
+        ...(gender ? { gender } : {}),
+        ...(socialLink ? { socialLink } : {}),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        schoolCategory: true,
+        phoneNumber: true,
+        course: true,
+        batchFrom: true,
+        batchTo: true,
+        avatarUrl: true,
+        bio: true,
+        gender: true,
+        socialLink: true,
+        isVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (isAvatarBase64) {
+      await enqueueUserImageUpload(
+        newUser.id,
+        avatarUrl,
+        'avatarUrl',
+        'avatars'
+      );
+    }
+
+    await invalidateUsersCache();
+
+    return res
+      .status(201)
+      .json({ message: 'User registered successfully', user: newUser });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+export const createAdmin = async (req: Request, res: Response) => {
+  try {
     const {
       name,
       email,
@@ -270,12 +361,6 @@ export const createAdmin = async (req: Request, res: Response) => {
 
 export const updateAdmin = async (req: Request, res: Response) => {
   try {
-    if (req.user?.role !== 'SUPER_ADMIN') {
-      return res
-        .status(403)
-        .json({ message: 'Forbidden: Only Super Admin can update admins' });
-    }
-
     const id = parseInt(req.params.id as string);
     if (isNaN(id)) {
       return res.status(400).json({ message: 'Invalid Admin ID' });
@@ -357,12 +442,6 @@ export const updateAdmin = async (req: Request, res: Response) => {
 
 export const deleteAdmin = async (req: Request, res: Response) => {
   try {
-    if (req.user?.role !== 'SUPER_ADMIN') {
-      return res
-        .status(403)
-        .json({ message: 'Forbidden: Only Super Admin can delete admins' });
-    }
-
     const id = parseInt(req.params.id as string);
     if (isNaN(id)) {
       return res.status(400).json({ message: 'Invalid Admin ID' });
@@ -450,11 +529,11 @@ export const getAlumniStudents = async (req: Request, res: Response) => {
         : { schoolCategory: adminSchool }),
       ...(search
         ? {
-          OR: [
-            { name: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-          ],
-        }
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
 
@@ -528,7 +607,8 @@ export const createAlumniStudent = async (req: Request, res: Response) => {
     if (!isSuperAdmin && adminSchool) {
       if (schoolCategory && schoolCategory !== adminSchool) {
         return res.status(403).json({
-          message: 'Forbidden: You can only create students/alumni for your assigned school',
+          message:
+            'Forbidden: You can only create students/alumni for your assigned school',
         });
       }
     }
@@ -540,9 +620,8 @@ export const createAlumniStudent = async (req: Request, res: Response) => {
         .json({ message: 'User with this email already exists' });
     }
 
-    const finalSchool = isSuperAdmin || !adminSchool
-      ? (schoolCategory || null)
-      : adminSchool;
+    const finalSchool =
+      isSuperAdmin || !adminSchool ? schoolCategory || null : adminSchool;
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const isAvatarBase64 = isBase64Image(avatarUrl);
@@ -612,13 +691,19 @@ export const updateAlumniStudent = async (req: Request, res: Response) => {
     }
 
     if (existingUser.role !== 'USER' && existingUser.role !== 'ALUMNI') {
-      return res.status(403).json({ message: 'Forbidden: Cannot modify admin accounts' });
+      return res
+        .status(403)
+        .json({ message: 'Forbidden: Cannot modify admin accounts' });
     }
 
     if (!isSuperAdmin && adminSchool) {
-      if (existingUser.schoolCategory && existingUser.schoolCategory !== adminSchool) {
+      if (
+        existingUser.schoolCategory &&
+        existingUser.schoolCategory !== adminSchool
+      ) {
         return res.status(403).json({
-          message: 'Forbidden: You can only update students/alumni from your assigned school',
+          message:
+            'Forbidden: You can only update students/alumni from your assigned school',
         });
       }
     }
@@ -640,9 +725,15 @@ export const updateAlumniStudent = async (req: Request, res: Response) => {
       developerTitle,
     } = req.body;
 
-    if (!isSuperAdmin && adminSchool && schoolCategory !== undefined && schoolCategory !== adminSchool) {
+    if (
+      !isSuperAdmin &&
+      adminSchool &&
+      schoolCategory !== undefined &&
+      schoolCategory !== adminSchool
+    ) {
       return res.status(403).json({
-        message: 'Forbidden: You cannot change a student’s school to another school',
+        message:
+          'Forbidden: You cannot change a student’s school to another school',
       });
     }
 
@@ -651,7 +742,8 @@ export const updateAlumniStudent = async (req: Request, res: Response) => {
     if (email !== undefined) updateData.email = email;
     if (role && (role === 'USER' || role === 'ALUMNI')) updateData.role = role;
     if (schoolCategory !== undefined)
-      updateData.schoolCategory = (isSuperAdmin || !adminSchool) ? (schoolCategory || null) : adminSchool;
+      updateData.schoolCategory =
+        isSuperAdmin || !adminSchool ? schoolCategory || null : adminSchool;
 
     if (avatarUrl !== undefined) {
       if (isBase64Image(avatarUrl)) {
@@ -745,13 +837,19 @@ export const deleteAlumniStudent = async (req: Request, res: Response) => {
     }
 
     if (targetUser.role !== 'USER' && targetUser.role !== 'ALUMNI') {
-      return res.status(403).json({ message: 'Forbidden: Cannot delete admin accounts' });
+      return res
+        .status(403)
+        .json({ message: 'Forbidden: Cannot delete admin accounts' });
     }
 
     if (!isSuperAdmin && adminSchool) {
-      if (targetUser.schoolCategory && targetUser.schoolCategory !== adminSchool) {
+      if (
+        targetUser.schoolCategory &&
+        targetUser.schoolCategory !== adminSchool
+      ) {
         return res.status(403).json({
-          message: 'Forbidden: You can only delete students/alumni from your assigned school',
+          message:
+            'Forbidden: You can only delete students/alumni from your assigned school',
         });
       }
     }
@@ -784,8 +882,10 @@ export const getPendingRequests = async (req: Request, res: Response) => {
     const search = (req.query.search as string) || '';
     const roleFilter = (req.query.role as string) || 'ALL';
     const targetSchool = isSuperAdmin
-      ? ((req.query.school as string) || (req.query.schoolCategory as string) || undefined)
-      : (adminSchool || undefined);
+      ? (req.query.school as string) ||
+        (req.query.schoolCategory as string) ||
+        undefined
+      : adminSchool || undefined;
 
     const skip = (page - 1) * limit;
 
@@ -813,15 +913,17 @@ export const getPendingRequests = async (req: Request, res: Response) => {
       isVerified: false,
       role: { in: roleCondition },
       ...(isSuperAdmin || !adminSchool
-        ? (targetSchool ? { schoolCategory: targetSchool } : {})
+        ? targetSchool
+          ? { schoolCategory: targetSchool }
+          : {}
         : { schoolCategory: adminSchool }),
       ...(search
         ? {
-          OR: [
-            { name: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-          ],
-        }
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search, mode: 'insensitive' } },
+            ],
+          }
         : {}),
     };
 
@@ -879,17 +981,29 @@ export const approvePendingRequest = async (req: Request, res: Response) => {
 
     const applicant = await prisma.user.findUnique({
       where: { id },
-      select: { id: true, role: true, schoolCategory: true, isVerified: true, email: true },
+      select: {
+        id: true,
+        role: true,
+        schoolCategory: true,
+        isVerified: true,
+        email: true,
+      },
     });
 
     if (!applicant) {
-      return res.status(404).json({ message: 'Registration request not found' });
+      return res
+        .status(404)
+        .json({ message: 'Registration request not found' });
     }
 
     if (!isSuperAdmin && adminSchool) {
-      if (applicant.schoolCategory && applicant.schoolCategory !== adminSchool) {
+      if (
+        applicant.schoolCategory &&
+        applicant.schoolCategory !== adminSchool
+      ) {
         return res.status(403).json({
-          message: 'Forbidden: You can only approve registration requests from your assigned school',
+          message:
+            'Forbidden: You can only approve registration requests from your assigned school',
         });
       }
     }
@@ -935,13 +1049,19 @@ export const declinePendingRequest = async (req: Request, res: Response) => {
     });
 
     if (!applicant) {
-      return res.status(404).json({ message: 'Registration request not found' });
+      return res
+        .status(404)
+        .json({ message: 'Registration request not found' });
     }
 
     if (!isSuperAdmin && adminSchool) {
-      if (applicant.schoolCategory && applicant.schoolCategory !== adminSchool) {
+      if (
+        applicant.schoolCategory &&
+        applicant.schoolCategory !== adminSchool
+      ) {
         return res.status(403).json({
-          message: 'Forbidden: You can only decline registration requests from your assigned school',
+          message:
+            'Forbidden: You can only decline registration requests from your assigned school',
         });
       }
     }
@@ -1147,12 +1267,6 @@ export const uploadAdminImage = async (req: Request, res: Response) => {
 
 export const exportUsersData = async (req: Request, res: Response) => {
   try {
-    if (req.user?.role !== 'SUPER_ADMIN') {
-      return res
-        .status(403)
-        .json({ message: 'Forbidden: Super Admin access required' });
-    }
-
     const typeParam = String(req.query.type || 'users').toLowerCase();
     const roles: ('USER' | 'ALUMNI' | 'ADMIN' | 'SUPER_ADMIN')[] =
       typeParam === 'admins'

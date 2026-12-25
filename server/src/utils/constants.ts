@@ -36,10 +36,7 @@ export const validateImageFormat = (
   // Check URL format if it's an external link
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
     const lower = trimmed.toLowerCase();
-    if (
-      lower.includes('.heic') ||
-      lower.includes('.heif')
-    ) {
+    if (lower.includes('.heic') || lower.includes('.heif')) {
       return {
         valid: false,
         message: `${fieldName}: HEIC format is not supported. Please upload a PNG, JPEG, JPG, or WebP image.`,
