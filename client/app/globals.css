@@ -160,9 +160,15 @@
   padding: 18px 20px;
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
-  box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  box-shadow:
+    0 20px 35px -10px rgba(0, 0, 0, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.05);
   max-width: 330px;
-  font-family: var(--font-roboto), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    var(--font-roboto),
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   color: #1f2937;
   z-index: 1000000000;
 }

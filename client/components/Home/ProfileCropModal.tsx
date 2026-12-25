@@ -59,15 +59,15 @@ export const ProfileCropModal: React.FC<ProfileCropModalProps> = ({
 
   const isRotated = rotation % 180 !== 0;
   const visualNaturalWidth = isRotated ? naturalSize.height : naturalSize.width;
-  const visualNaturalHeight = isRotated ? naturalSize.width : naturalSize.height;
+  const visualNaturalHeight = isRotated
+    ? naturalSize.width
+    : naturalSize.height;
 
   const minVisual = Math.min(visualNaturalWidth, visualNaturalHeight) || 1;
   const maxVisual = Math.max(visualNaturalWidth, visualNaturalHeight) || 1;
 
   const baseScale =
-    fitMode === 'cover'
-      ? VIEWPORT_SIZE / minVisual
-      : VIEWPORT_SIZE / maxVisual;
+    fitMode === 'cover' ? VIEWPORT_SIZE / minVisual : VIEWPORT_SIZE / maxVisual;
 
   const baseWidth = naturalSize.width * baseScale;
   const baseHeight = naturalSize.height * baseScale;
@@ -180,7 +180,9 @@ export const ProfileCropModal: React.FC<ProfileCropModalProps> = ({
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <div className="flex items-center space-x-2">
             <Maximize2 className="h-5 w-5 text-[#d60000]" />
-            <h3 className="font-bold text-gray-900 text-lg">Crop & Adjust Photo</h3>
+            <h3 className="font-bold text-gray-900 text-lg">
+              Crop & Adjust Photo
+            </h3>
           </div>
           <button
             onClick={onClose}
@@ -390,4 +392,3 @@ export const ProfileCropModal: React.FC<ProfileCropModalProps> = ({
     </div>
   );
 };
-

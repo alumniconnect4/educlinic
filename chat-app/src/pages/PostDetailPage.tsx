@@ -37,7 +37,9 @@ export const PostDetailPage: React.FC = () => {
   } = useStore();
 
   const storePost = posts.find((p) => p.id === postId);
-  const [currentPost, setCurrentPost] = useState<Post | null>(storePost || null);
+  const [currentPost, setCurrentPost] = useState<Post | null>(
+    storePost || null
+  );
   const [loading, setLoading] = useState<boolean>(!storePost);
   const [notFound, setNotFound] = useState<boolean>(false);
 

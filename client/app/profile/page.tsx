@@ -156,7 +156,9 @@ export default function ProfilePage() {
     setIsEditing(false);
   };
 
-  const handleAvatarFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarFileSelected = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -184,7 +186,10 @@ export default function ProfilePage() {
     const lastDotIndex = fileName.lastIndexOf('.');
     const ext = lastDotIndex !== -1 ? fileName.slice(lastDotIndex) : '';
 
-    if (!allowedExts.includes(ext) || (fileType && !allowedMimes.includes(fileType))) {
+    if (
+      !allowedExts.includes(ext) ||
+      (fileType && !allowedMimes.includes(fileType))
+    ) {
       toast.error(
         'Unsupported image format. Allowed formats are PNG, JPEG, JPG, and WebP.'
       );
@@ -217,16 +222,25 @@ export default function ProfilePage() {
       }
 
       // Check PDF (%PDF)
-      if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+      if (
+        bytes[0] === 0x25 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x44 &&
+        bytes[3] === 0x46
+      ) {
         toast.error('PDF files are not supported as profile photos.');
         e.target.value = '';
         return;
       }
 
       // JPEG / PNG / WebP check
-      const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+      const isJpeg =
+        bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
       const isPng =
-        bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+        bytes[0] === 0x89 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x4e &&
+        bytes[3] === 0x47;
       const isWebp =
         bytes[0] === 0x52 &&
         bytes[1] === 0x49 &&
@@ -300,7 +314,10 @@ export default function ProfilePage() {
       try {
         new URL(socialLink);
       } catch {
-        if (!socialLink.startsWith('http://') && !socialLink.startsWith('https://')) {
+        if (
+          !socialLink.startsWith('http://') &&
+          !socialLink.startsWith('https://')
+        ) {
           errs.socialLink = 'Please enter a valid URL starting with https://';
         }
       }
@@ -373,14 +390,26 @@ export default function ProfilePage() {
   const getRoleBadge = (r?: string) => {
     switch (r) {
       case 'SUPER_ADMIN':
-        return { label: 'Super Administrator', style: 'bg-amber-50 text-amber-900 border-amber-300' };
+        return {
+          label: 'Super Administrator',
+          style: 'bg-amber-50 text-amber-900 border-amber-300',
+        };
       case 'ADMIN':
-        return { label: 'Administrator', style: 'bg-red-50 text-red-900 border-red-300' };
+        return {
+          label: 'Administrator',
+          style: 'bg-red-50 text-red-900 border-red-300',
+        };
       case 'ALUMNI':
-        return { label: 'Alumni', style: 'bg-purple-50 text-purple-900 border-purple-300' };
+        return {
+          label: 'Alumni',
+          style: 'bg-purple-50 text-purple-900 border-purple-300',
+        };
       case 'USER':
       default:
-        return { label: 'Student', style: 'bg-blue-50 text-blue-900 border-blue-300' };
+        return {
+          label: 'Student',
+          style: 'bg-blue-50 text-blue-900 border-blue-300',
+        };
     }
   };
 
@@ -400,10 +429,8 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-[#fcfcfc] text-gray-900 font-sans py-8 sm:py-12">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
-
         {/* Main Centered Profile Card */}
         <div className="bg-white border border-gray-200 shadow-sm rounded-sm overflow-hidden">
-
           {/* ================= CENTERED HEADER ================= */}
           <div className="p-6 sm:p-8 flex flex-col items-center justify-center border-b border-gray-200 bg-white text-center">
             {/* User Photo */}
@@ -414,7 +441,11 @@ export default function ProfilePage() {
                   setIsPreviewOpen(true);
                 }
               }}
-              title={!isEditing && avatarUrl ? 'Click to preview profile picture' : undefined}
+              title={
+                !isEditing && avatarUrl
+                  ? 'Click to preview profile picture'
+                  : undefined
+              }
             >
               {/* Instagram story gradient ring on hover */}
               {!isEditing && avatarUrl && (
@@ -466,7 +497,11 @@ export default function ProfilePage() {
 
             {/* Name */}
             <h1 className="text-xl sm:text-2xl font-bold text-[#1f3a60] uppercase tracking-wide mt-4 leading-tight">
-              {name || user?.name || <span className="text-gray-400 normal-case italic font-normal">Not provided</span>}
+              {name || user?.name || (
+                <span className="text-gray-400 normal-case italic font-normal">
+                  Not provided
+                </span>
+              )}
             </h1>
 
             {/* Subtitle strictly tailored per role */}
@@ -478,7 +513,9 @@ export default function ProfilePage() {
                   <span>ALUMNI</span>
                   {course?.trim() && <span>• {course.toUpperCase()}</span>}
                   {batchFrom?.trim() && batchTo?.trim() && (
-                    <span>• BATCH {batchFrom}-{batchTo}</span>
+                    <span>
+                      • BATCH {batchFrom}-{batchTo}
+                    </span>
                   )}
                 </>
               )}
@@ -487,12 +524,13 @@ export default function ProfilePage() {
                   <span>STUDENT</span>
                   {course?.trim() && <span>• {course.toUpperCase()}</span>}
                   {batchFrom?.trim() && batchTo?.trim() && (
-                    <span>• BATCH {batchFrom}-{batchTo}</span>
+                    <span>
+                      • BATCH {batchFrom}-{batchTo}
+                    </span>
                   )}
                 </>
               )}
             </div>
-
 
             {/* Signature Red EDIT Button or SAVE/CANCEL */}
             <div className="mt-4 flex items-center justify-center gap-3">
@@ -547,7 +585,6 @@ export default function ProfilePage() {
 
           {/* ================= DETAILS BODY (TAILORED STRICTLY BY ROLE) ================= */}
           <div className="p-5 sm:p-8 space-y-7">
-
             {/* Section 1: Academic Details (ONLY for Students and Alumni) */}
             {!isAdmin && (
               <div>
@@ -572,12 +609,18 @@ export default function ProfilePage() {
                           className="w-full px-3 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-xs focus:border-[#d60000] focus:ring-1 focus:ring-[#d60000] outline-none"
                         />
                         {errors.course && (
-                          <p className="text-xs text-red-500 mt-1">{errors.course}</p>
+                          <p className="text-xs text-red-500 mt-1">
+                            {errors.course}
+                          </p>
                         )}
                       </div>
                     ) : (
                       <span className="text-gray-800 font-medium uppercase">
-                        {course?.trim() || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                        {course?.trim() || (
+                          <span className="text-gray-400 normal-case italic">
+                            Not provided
+                          </span>
+                        )}
                       </span>
                     )}
                   </div>
@@ -589,8 +632,12 @@ export default function ProfilePage() {
                       <Lock size={11} className="text-gray-400" />
                     </span>
                     <span className="text-gray-800 font-medium">
-                      {getCleanSchoolName(user?.schoolCategory || schoolCategory) || (
-                        <span className="text-gray-400 normal-case italic">Not provided</span>
+                      {getCleanSchoolName(
+                        user?.schoolCategory || schoolCategory
+                      ) || (
+                        <span className="text-gray-400 normal-case italic">
+                          Not provided
+                        </span>
                       )}
                     </span>
                   </div>
@@ -611,7 +658,11 @@ export default function ProfilePage() {
                       />
                     ) : (
                       <span className="text-gray-800 font-medium">
-                        {batchFrom?.trim() || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                        {batchFrom?.trim() || (
+                          <span className="text-gray-400 normal-case italic">
+                            Not provided
+                          </span>
+                        )}
                       </span>
                     )}
                   </div>
@@ -632,7 +683,11 @@ export default function ProfilePage() {
                       />
                     ) : (
                       <span className="text-gray-800 font-medium">
-                        {batchTo?.trim() || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                        {batchTo?.trim() || (
+                          <span className="text-gray-400 normal-case italic">
+                            Not provided
+                          </span>
+                        )}
                       </span>
                     )}
                   </div>
@@ -643,7 +698,9 @@ export default function ProfilePage() {
             {/* Section 2: Personal & Contact Details (Shown for All Roles) */}
             <div>
               <div className="bg-[#eaf5ea] border-l-4 border-[#34a853] py-2 px-4 text-xs sm:text-sm font-bold text-gray-800 rounded-xs mb-4">
-                {isAdmin ? 'Administrative & Contact Details' : 'Personal & Contact Details'}
+                {isAdmin
+                  ? 'Administrative & Contact Details'
+                  : 'Personal & Contact Details'}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4 text-xs sm:text-sm">
@@ -663,12 +720,18 @@ export default function ProfilePage() {
                         required
                       />
                       {errors.name && (
-                        <p className="text-xs text-red-500 mt-1">{errors.name}</p>
+                        <p className="text-xs text-red-500 mt-1">
+                          {errors.name}
+                        </p>
                       )}
                     </div>
                   ) : (
                     <span className="text-gray-800 font-medium uppercase">
-                      {name?.trim() || user?.name || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                      {name?.trim() || user?.name || (
+                        <span className="text-gray-400 normal-case italic">
+                          Not provided
+                        </span>
+                      )}
                     </span>
                   )}
                 </div>
@@ -680,7 +743,11 @@ export default function ProfilePage() {
                     <Lock size={11} className="text-gray-400" />
                   </span>
                   <span className="text-gray-800 font-medium font-mono break-all">
-                    {user?.email || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                    {user?.email || (
+                      <span className="text-gray-400 normal-case italic">
+                        Not provided
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -700,12 +767,18 @@ export default function ProfilePage() {
                         className="w-full px-3 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-xs focus:border-[#d60000] focus:ring-1 focus:ring-[#d60000] outline-none"
                       />
                       {errors.phoneNumber && (
-                        <p className="text-xs text-red-500 mt-1">{errors.phoneNumber}</p>
+                        <p className="text-xs text-red-500 mt-1">
+                          {errors.phoneNumber}
+                        </p>
                       )}
                     </div>
                   ) : (
                     <span className="text-gray-800 font-medium font-mono">
-                      {phoneNumber?.trim() || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                      {phoneNumber?.trim() || (
+                        <span className="text-gray-400 normal-case italic">
+                          Not provided
+                        </span>
+                      )}
                     </span>
                   )}
                 </div>
@@ -730,7 +803,11 @@ export default function ProfilePage() {
                     </select>
                   ) : (
                     <span className="text-gray-800 font-medium">
-                      {gender?.trim() || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                      {gender?.trim() || (
+                        <span className="text-gray-400 normal-case italic">
+                          Not provided
+                        </span>
+                      )}
                     </span>
                   )}
                 </div>
@@ -759,7 +836,9 @@ export default function ProfilePage() {
                         className="w-full px-3 py-1.5 text-xs sm:text-sm border border-gray-300 rounded-xs focus:border-[#d60000] focus:ring-1 focus:ring-[#d60000] outline-none"
                       />
                       {errors.socialLink && (
-                        <p className="text-xs text-red-500 mt-1">{errors.socialLink}</p>
+                        <p className="text-xs text-red-500 mt-1">
+                          {errors.socialLink}
+                        </p>
                       )}
                     </div>
                   ) : socialLink?.trim() ? (
@@ -787,7 +866,8 @@ export default function ProfilePage() {
                       <textarea
                         value={bio}
                         onChange={(e) => {
-                          if (e.target.value.length <= 500) setBio(e.target.value);
+                          if (e.target.value.length <= 500)
+                            setBio(e.target.value);
                         }}
                         rows={3}
                         placeholder="Write a brief bio..."
@@ -799,7 +879,11 @@ export default function ProfilePage() {
                     </div>
                   ) : (
                     <p className="text-gray-800 font-medium leading-relaxed whitespace-pre-wrap">
-                      {bio?.trim() || <span className="text-gray-400 normal-case italic">Not provided</span>}
+                      {bio?.trim() || (
+                        <span className="text-gray-400 normal-case italic">
+                          Not provided
+                        </span>
+                      )}
                     </p>
                   )}
                 </div>

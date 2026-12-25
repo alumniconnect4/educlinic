@@ -84,7 +84,8 @@ export default function PendingRequestsPage() {
   const fetchPendingRequests = async () => {
     try {
       const apiUrl = import.meta.env.VITE_API_URL;
-      const schoolQuery = isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
+      const schoolQuery =
+        isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
       const res = await axios.get(
         `${apiUrl}/admin-portal/pending-requests?page=${currentPage}&limit=${itemsPerPage}&search=${searchQuery}&role=${roleFilter}${schoolQuery}`,
         { withCredentials: true }
@@ -101,7 +102,8 @@ export default function PendingRequestsPage() {
     let ignore = false;
     const timer = setTimeout(() => {
       const apiUrl = import.meta.env.VITE_API_URL;
-      const schoolQuery = isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
+      const schoolQuery =
+        isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
       axios
         .get(
           `${apiUrl}/admin-portal/pending-requests?page=${currentPage}&limit=${itemsPerPage}&search=${searchQuery}&role=${roleFilter}${schoolQuery}`,
@@ -248,7 +250,10 @@ export default function PendingRequestsPage() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-800 text-xs font-semibold rounded-sm border border-slate-300 shadow-2xs">
               <GraduationCap className="w-3.5 h-3.5 text-slate-600" />
               <span>
-                School Scope: <strong className="font-bold">{formatSchool(adminSchool)}</strong>
+                School Scope:{' '}
+                <strong className="font-bold">
+                  {formatSchool(adminSchool)}
+                </strong>
               </span>
             </span>
           )}
@@ -613,7 +618,11 @@ export default function PendingRequestsPage() {
                     Phone Number
                   </span>
                   <span className="font-semibold text-slate-800">
-                    {selectedRequest.phoneNumber || <span className="text-gray-400 italic font-normal">Not provided</span>}
+                    {selectedRequest.phoneNumber || (
+                      <span className="text-gray-400 italic font-normal">
+                        Not provided
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -622,7 +631,11 @@ export default function PendingRequestsPage() {
                     Course
                   </span>
                   <span className="font-semibold text-slate-800">
-                    {selectedRequest.course || <span className="text-gray-400 italic font-normal">Not provided</span>}
+                    {selectedRequest.course || (
+                      <span className="text-gray-400 italic font-normal">
+                        Not provided
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -631,7 +644,11 @@ export default function PendingRequestsPage() {
                     Batch (From)
                   </span>
                   <span className="font-semibold text-slate-800">
-                    {selectedRequest.batchFrom || <span className="text-gray-400 italic font-normal">Not provided</span>}
+                    {selectedRequest.batchFrom || (
+                      <span className="text-gray-400 italic font-normal">
+                        Not provided
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -640,7 +657,11 @@ export default function PendingRequestsPage() {
                     Batch (To)
                   </span>
                   <span className="font-semibold text-slate-800">
-                    {selectedRequest.batchTo || <span className="text-gray-400 italic font-normal">Not provided</span>}
+                    {selectedRequest.batchTo || (
+                      <span className="text-gray-400 italic font-normal">
+                        Not provided
+                      </span>
+                    )}
                   </span>
                 </div>
               </div>

@@ -39,9 +39,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const mainNavItems = [
     { name: 'Home', icon: Home, path: '/', tourId: 'sidebar-feed' },
-    { name: 'Connect', icon: Users, path: '/connect', tourId: 'sidebar-connect' },
-    { name: 'Direct Messages', icon: MessageSquare, path: '/chat', tourId: 'sidebar-chat' },
-    { name: 'My Profile', icon: UserIcon, path: '/profile', tourId: 'sidebar-profile' },
+    {
+      name: 'Connect',
+      icon: Users,
+      path: '/connect',
+      tourId: 'sidebar-connect',
+    },
+    {
+      name: 'Direct Messages',
+      icon: MessageSquare,
+      path: '/chat',
+      tourId: 'sidebar-chat',
+    },
+    {
+      name: 'My Profile',
+      icon: UserIcon,
+      path: '/profile',
+      tourId: 'sidebar-profile',
+    },
   ];
 
   const popularTags = [
@@ -81,10 +96,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 bg-background/80 backdrop-blur-md z-40 md:hidden transition-opacity duration-300 ${isOpen
-          ? 'opacity-100 pointer-events-auto'
-          : 'opacity-0 pointer-events-none'
-          }`}
+        className={`fixed inset-0 bg-background/80 backdrop-blur-md z-40 md:hidden transition-opacity duration-300 ${
+          isOpen
+            ? 'opacity-100 pointer-events-auto'
+            : 'opacity-0 pointer-events-none'
+        }`}
         onClick={onClose}
       />
 
@@ -161,10 +177,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.name}
                 data-tour={item.tourId}
                 variant="ghost"
-                className={`justify-start w-full font-normal h-10 px-3 hover:bg-[#3b49df]/10 hover:text-[#3b49df] transition-colors rounded-md ${isActive
-                  ? 'font-bold bg-[#3b49df]/10 text-[#3b49df]'
-                  : 'text-foreground/90'
-                  }`}
+                className={`justify-start w-full font-normal h-10 px-3 hover:bg-[#3b49df]/10 hover:text-[#3b49df] transition-colors rounded-md ${
+                  isActive
+                    ? 'font-bold bg-[#3b49df]/10 text-[#3b49df]'
+                    : 'text-foreground/90'
+                }`}
                 onClick={() => {
                   navigate(item.path);
                   onClose?.();

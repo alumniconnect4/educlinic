@@ -5,3 +5,5 @@ coverage
 .env
 .next
 data/
+data
+server/generated

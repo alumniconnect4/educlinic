@@ -58,15 +58,15 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
 
   const isRotated = rotation % 180 !== 0;
   const visualNaturalWidth = isRotated ? naturalSize.height : naturalSize.width;
-  const visualNaturalHeight = isRotated ? naturalSize.width : naturalSize.height;
+  const visualNaturalHeight = isRotated
+    ? naturalSize.width
+    : naturalSize.height;
 
   const minVisual = Math.min(visualNaturalWidth, visualNaturalHeight) || 1;
   const maxVisual = Math.max(visualNaturalWidth, visualNaturalHeight) || 1;
 
   const baseScale =
-    fitMode === 'cover'
-      ? VIEWPORT_SIZE / minVisual
-      : VIEWPORT_SIZE / maxVisual;
+    fitMode === 'cover' ? VIEWPORT_SIZE / minVisual : VIEWPORT_SIZE / maxVisual;
 
   const baseWidth = naturalSize.width * baseScale;
   const baseHeight = naturalSize.height * baseScale;
@@ -275,7 +275,8 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
           </div>
 
           <p className="text-[11px] text-muted-foreground text-center">
-            Drag to pan &bull; Scroll or use slider to zoom &bull; Click tools to rotate
+            Drag to pan &bull; Scroll or use slider to zoom &bull; Click tools
+            to rotate
           </p>
 
           {/* Zoom Slider */}
@@ -292,7 +293,11 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.max(parseFloat((z - 0.1).toFixed(2)), 0.5))}
+                onClick={() =>
+                  setZoom((z) =>
+                    Math.max(parseFloat((z - 0.1).toFixed(2)), 0.5)
+                  )
+                }
                 className="w-7 h-7 bg-muted hover:bg-accent rounded-md flex items-center justify-center text-foreground font-bold transition-colors cursor-pointer text-sm"
                 title="Zoom Out"
               >
@@ -309,7 +314,9 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
               />
               <button
                 type="button"
-                onClick={() => setZoom((z) => Math.min(parseFloat((z + 0.1).toFixed(2)), 4))}
+                onClick={() =>
+                  setZoom((z) => Math.min(parseFloat((z + 0.1).toFixed(2)), 4))
+                }
                 className="w-7 h-7 bg-muted hover:bg-accent rounded-md flex items-center justify-center text-foreground font-bold transition-colors cursor-pointer text-sm"
                 title="Zoom In"
               >
@@ -457,4 +464,3 @@ export const ImageCropModal: React.FC<ImageCropModalProps> = ({
     </div>
   );
 };
-

@@ -37,7 +37,10 @@ export const downloadAsCsv = (
   const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], {
     type: 'text/csv;charset=utf-8;',
   });
-  triggerDownload(blob, filename.endsWith('.csv') ? filename : `${filename}.csv`);
+  triggerDownload(
+    blob,
+    filename.endsWith('.csv') ? filename : `${filename}.csv`
+  );
 };
 
 // --- Minimal zero-dependency OOXML (.xlsx) writer using uncompressed ZIP (STORE) ---
@@ -292,7 +295,10 @@ export const downloadAsXlsx = (
     { name: '[Content_Types].xml', data: encoder.encode(contentTypesXml) },
     { name: '_rels/.rels', data: encoder.encode(rootRelsXml) },
     { name: 'xl/workbook.xml', data: encoder.encode(workbookXml) },
-    { name: 'xl/_rels/workbook.xml.rels', data: encoder.encode(workbookRelsXml) },
+    {
+      name: 'xl/_rels/workbook.xml.rels',
+      data: encoder.encode(workbookRelsXml),
+    },
     { name: 'xl/styles.xml', data: encoder.encode(stylesXml) },
     { name: 'xl/worksheets/sheet1.xml', data: encoder.encode(worksheetXml) },
   ]);

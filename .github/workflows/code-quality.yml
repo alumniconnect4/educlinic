@@ -1,0 +1,40 @@
+name: Code Quality & Formatting
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  lint-and-format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install root and workspace dependencies
+        run: |
+          pnpm install
+          pnpm run install:all
+
+      - name: Run ESLint across all packages
+        run: pnpm lint
+
+      - name: Check Prettier formatting
+        run: npx prettier --check admin-portal chat-app client server

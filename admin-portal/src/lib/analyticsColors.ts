@@ -28,7 +28,8 @@ export const getSchoolColor = (
 };
 
 export const formatShortSchoolLabel = (name: string): string => {
-  if (name === 'Baba Farid Senior Secondary School') return 'Baba Farid Sr. Sec.';
+  if (name === 'Baba Farid Senior Secondary School')
+    return 'Baba Farid Sr. Sec.';
   if (name === 'School of Computer Applications') return 'Computer App.';
   if (name === 'School of Business Studies') return 'Business Studies';
   if (name.startsWith('School of ')) {

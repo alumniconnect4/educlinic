@@ -787,7 +787,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({
               const currentlyLiked = post.isLiked ?? false;
               const count = post._count?.likes ?? post.likes ?? 0;
               const revertedLiked = !currentlyLiked;
-              const revertedCount = currentlyLiked ? Math.max(0, count - 1) : count + 1;
+              const revertedCount = currentlyLiked
+                ? Math.max(0, count - 1)
+                : count + 1;
               return {
                 ...post,
                 isLiked: revertedLiked,
@@ -811,7 +813,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({
             const currentlyLiked = post.isLiked ?? false;
             const count = post._count?.likes ?? post.likes ?? 0;
             const revertedLiked = !currentlyLiked;
-            const revertedCount = currentlyLiked ? Math.max(0, count - 1) : count + 1;
+            const revertedCount = currentlyLiked
+              ? Math.max(0, count - 1)
+              : count + 1;
             return {
               ...post,
               isLiked: revertedLiked,

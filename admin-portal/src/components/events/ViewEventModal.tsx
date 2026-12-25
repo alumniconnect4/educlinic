@@ -106,7 +106,7 @@ export const ViewEventModal: React.FC<ViewEventModalProps> = ({
 
       // Format links [title](url) and **bold**
       const parts: React.ReactNode[] = [];
-      let remaining = line;
+      const remaining = line;
       let idx = 0;
       const tokenRegex =
         /(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))|(\*\*([^*]+)\*\*)/g;

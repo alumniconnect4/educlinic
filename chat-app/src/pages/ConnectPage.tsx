@@ -287,7 +287,9 @@ export const ConnectPage: React.FC = () => {
       d.isVerified !== false &&
       (d.name.toLowerCase().includes(devModalSearch.toLowerCase()) ||
         (d.developerTitle &&
-          d.developerTitle.toLowerCase().includes(devModalSearch.toLowerCase())))
+          d.developerTitle
+            .toLowerCase()
+            .includes(devModalSearch.toLowerCase())))
   );
 
   // Exclude developers from the general users grid unless searching

@@ -120,10 +120,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         style={
           profileUser.coverImage
             ? {
-              backgroundImage: `url(${profileUser.coverImage})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
-            }
+                backgroundImage: `url(${profileUser.coverImage})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
             : {}
         }
       />
@@ -147,7 +147,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 className="object-cover"
               />
               <AvatarFallback className="text-xl sm:text-2xl font-bold bg-[#3b49df]/10 text-[#3b49df]">
-                {profileUser.name ? profileUser.name.substring(0, 2).toUpperCase() : 'U'}
+                {profileUser.name
+                  ? profileUser.name.substring(0, 2).toUpperCase()
+                  : 'U'}
               </AvatarFallback>
             </Avatar>
             <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white">
@@ -162,10 +164,14 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                   onClick={handleMessageClick}
                   variant="outline"
                   size="sm"
-                  className={`border-border/80 gap-1.5 text-xs sm:text-sm font-medium ${blockedByMe || hasBlockedMe ? 'opacity-50 cursor-not-allowed' : ''
-                    }`}
+                  className={`border-border/80 gap-1.5 text-xs sm:text-sm font-medium ${
+                    blockedByMe || hasBlockedMe
+                      ? 'opacity-50 cursor-not-allowed'
+                      : ''
+                  }`}
                 >
-                  <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Message
+                  <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />{' '}
+                  Message
                 </Button>
 
                 {blockedByMe ? (
@@ -184,14 +190,16 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                       onClick={onFollowToggle}
                       disabled={followLoading || hasBlockedMe}
                       size="sm"
-                      className={`text-xs sm:text-sm font-medium ${isFollowing
-                        ? 'bg-muted text-foreground border border-border/80 hover:bg-red-50 hover:text-red-600 hover:border-red-300 font-medium transition-colors'
-                        : 'bg-[#3b49df] hover:bg-[#2f3ab2] text-white font-medium'
-                        }`}
+                      className={`text-xs sm:text-sm font-medium ${
+                        isFollowing
+                          ? 'bg-muted text-foreground border border-border/80 hover:bg-red-50 hover:text-red-600 hover:border-red-300 font-medium transition-colors'
+                          : 'bg-[#3b49df] hover:bg-[#2f3ab2] text-white font-medium'
+                      }`}
                     >
                       {isFollowing ? (
                         <>
-                          <UserCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" /> Following
+                          <UserCheck className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />{' '}
+                          Following
                         </>
                       ) : (
                         'Follow'
@@ -246,14 +254,15 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
 
             {/* Role Badge */}
             <span
-              className={`inline-flex items-center text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider shrink-0 shadow-2xs ${profileUser.role === 'SUPER_ADMIN'
-                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700/60'
-                : profileUser.role === 'ADMIN'
-                  ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-700/60'
-                  : profileUser.role === 'ALUMNI'
-                    ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-300 dark:border-purple-700/60'
-                    : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-700/60'
-                }`}
+              className={`inline-flex items-center text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider shrink-0 shadow-2xs ${
+                profileUser.role === 'SUPER_ADMIN'
+                  ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-700/60'
+                  : profileUser.role === 'ADMIN'
+                    ? 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-700/60'
+                    : profileUser.role === 'ALUMNI'
+                      ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-300 dark:border-purple-700/60'
+                      : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-300 dark:border-blue-700/60'
+              }`}
             >
               {profileUser.role === 'USER'
                 ? 'STUDENT'
@@ -297,7 +306,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             {profileUser.schoolCategory && (
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80 shrink-0 max-w-full">
                 <GraduationCap className="h-4 w-4 text-[#3b49df] shrink-0" />
-                <span className="truncate">{profileUser.schoolCategory.replace(/_/g, ' ')}</span>
+                <span className="truncate">
+                  {profileUser.schoolCategory.replace(/_/g, ' ')}
+                </span>
               </span>
             )}
 
@@ -312,10 +323,13 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
                 <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#3b49df] shrink-0" />
                 <span>
                   Joined{' '}
-                  {new Date(profileUser.createdAt).toLocaleDateString(undefined, {
-                    month: 'short',
-                    year: 'numeric',
-                  })}
+                  {new Date(profileUser.createdAt).toLocaleDateString(
+                    undefined,
+                    {
+                      month: 'short',
+                      year: 'numeric',
+                    }
+                  )}
                 </span>
               </span>
             )}
@@ -324,7 +338,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               <a
                 href={
                   profileUser.socialLink.startsWith('http://') ||
-                    profileUser.socialLink.startsWith('https://')
+                  profileUser.socialLink.startsWith('https://')
                     ? profileUser.socialLink
                     : `https://${profileUser.socialLink}`
                 }
@@ -349,7 +363,10 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
               <div className="mt-3 p-2.5 sm:p-3 rounded-lg bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900/60 flex items-center justify-between gap-3 text-xs sm:text-sm text-blue-900 dark:text-blue-200">
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="h-2 w-2 rounded-full bg-[#3b49df] animate-pulse shrink-0" />
-                  <span className="truncate">Your profile is incomplete (missing bio, pronouns, or social link).</span>
+                  <span className="truncate">
+                    Your profile is incomplete (missing bio, pronouns, or social
+                    link).
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -380,8 +397,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             onClick={() => isMe && setActiveTab('followers')}
           >
             <div
-              className={`text-lg sm:text-xl font-bold text-foreground flex items-center justify-center gap-1 ${isMe ? 'group-hover:text-[#3b49df]' : ''
-                } transition-colors`}
+              className={`text-lg sm:text-xl font-bold text-foreground flex items-center justify-center gap-1 ${
+                isMe ? 'group-hover:text-[#3b49df]' : ''
+              } transition-colors`}
             >
               <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground group-hover:text-[#3b49df] transition-colors" />
               {followersCount}
@@ -395,8 +413,9 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
             onClick={() => isMe && setActiveTab('following')}
           >
             <div
-              className={`text-lg sm:text-xl font-bold text-foreground flex items-center justify-center gap-1 ${isMe ? 'group-hover:text-[#3b49df]' : ''
-                } transition-colors`}
+              className={`text-lg sm:text-xl font-bold text-foreground flex items-center justify-center gap-1 ${
+                isMe ? 'group-hover:text-[#3b49df]' : ''
+              } transition-colors`}
             >
               <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground group-hover:text-[#3b49df] transition-colors" />
               {followingCount}
