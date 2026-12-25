@@ -3,23 +3,46 @@ import { prisma } from '../config/db.js';
 
 export const getOverviewStats = async (req: Request, res: Response) => {
   try {
-    const usersCount = await prisma.user.count({
-      where: { role: 'USER', isVerified: true },
-    });
-    const alumniCount = await prisma.user.count({
-      where: { role: 'ALUMNI', isVerified: true },
-    });
-    const adminCount = await prisma.user.count({
-      where: { role: 'ADMIN', isVerified: true },
-    });
+    const [
+      usersCount,
+      alumniCount,
+      adminCount,
+      superAdminCount,
+      pendingStudents,
+      pendingAlumni,
+    ] = await Promise.all([
+      prisma.user.count({
+        where: { role: 'USER', isVerified: true },
+      }),
+      prisma.user.count({
+        where: { role: 'ALUMNI', isVerified: true },
+      }),
+      prisma.user.count({
+        where: { role: 'ADMIN', isVerified: true },
+      }),
+      prisma.user.count({
+        where: { role: 'SUPER_ADMIN', isVerified: true },
+      }),
+      prisma.user.count({
+        where: { role: 'USER', isVerified: false },
+      }),
+      prisma.user.count({
+        where: { role: 'ALUMNI', isVerified: false },
+      }),
+    ]);
 
     // Also fetch total for convenience (verified users only)
     const total = usersCount + alumniCount + adminCount;
+    const pendingRequests = pendingStudents + pendingAlumni;
 
     return res.status(200).json({
       users: usersCount,
       alumni: alumniCount,
       admins: adminCount,
+      superAdmins: superAdminCount,
+      pendingStudents,
+      pendingAlumni,
+      pendingRequests,
       total,
     });
   } catch (err) {
@@ -68,9 +91,10 @@ export const getRoleSchoolStats = async (req: Request, res: Response) => {
       }
     });
 
-    // Format data for Recharts: [{ name: "School of Engineering", value: 120 }, ...]
+    // Format data for Recharts: [{ name: "School of Engineering", schoolKey: "School_of_Engineering", value: 120 }, ...]
     const formattedData = Object.entries(allSchoolsMap).map(([key, value]) => ({
       name: key.replace(/_/g, ' '),
+      schoolKey: key,
       value: value,
     }));
 
@@ -213,21 +237,45 @@ export const getUserRegistrationAnalytics = async (
           monthDate.getMonth() + 1,
           1
         );
-        const count = await prisma.user.count({
-          where: {
-            isVerified: true,
-            createdAt: {
-              gte: monthDate,
-              lt: nextMonth,
+        const [count, students, alumni] = await Promise.all([
+          prisma.user.count({
+            where: {
+              isVerified: true,
+              createdAt: {
+                gte: monthDate,
+                lt: nextMonth,
+              },
             },
-          },
-        });
+          }),
+          prisma.user.count({
+            where: {
+              isVerified: true,
+              role: 'USER',
+              createdAt: {
+                gte: monthDate,
+                lt: nextMonth,
+              },
+            },
+          }),
+          prisma.user.count({
+            where: {
+              isVerified: true,
+              role: 'ALUMNI',
+              createdAt: {
+                gte: monthDate,
+                lt: nextMonth,
+              },
+            },
+          }),
+        ]);
         return {
           month: monthDate.toLocaleString('default', {
             month: 'short',
             year: '2-digit',
           }),
           count,
+          students,
+          alumni,
         };
       })
     );
