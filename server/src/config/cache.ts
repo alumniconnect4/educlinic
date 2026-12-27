@@ -1,13 +1,7 @@
-import { LRUCache } from 'lru-cache/raw';
 import { redisClient } from './redis.js';
 import type { createClient } from 'redis';
 import { logger } from './logger.js';
 import type { User } from '../../generated/prisma/browser.js';
-
-const lru = new LRUCache<string, any>({
-  max: 500,
-  ttl: 5 * 60 * 1000,
-});
 
 const redis = redisClient as ReturnType<typeof createClient>;
 const REDIS_TTL_SECONDS = 60 * 60;
@@ -23,7 +17,6 @@ export const generateUserCacheKey = (email: string) => `user:${email}`;
 export const cacheUser = async (user: User): Promise<void> => {
   const key = generateUserCacheKey(user.email);
   try {
-    lru.set(key, user);
     if (isRedisAvailable()) {
       await redis.set(key, JSON.stringify(user), { EX: REDIS_TTL_SECONDS });
     }
@@ -36,16 +29,10 @@ export const cacheUser = async (user: User): Promise<void> => {
 export const getUserFromCache = async (email: string): Promise<User | null> => {
   const key = generateUserCacheKey(email);
   try {
-    const value = lru.get(key) as User | undefined;
-    if (value !== undefined) {
-      return value;
-    }
     if (isRedisAvailable()) {
       const redisValue = await redis.get(key);
       if (redisValue) {
-        const parsed = JSON.parse(redisValue) as User;
-        lru.set(key, parsed);
-        return parsed;
+        return JSON.parse(redisValue) as User;
       }
     }
   } catch (error) {
@@ -63,7 +50,6 @@ export const updateCachedUser = async (user: User): Promise<void> => {
 export const deleteUserCache = async (email: string): Promise<void> => {
   const key = generateUserCacheKey(email);
   try {
-    lru.delete(key);
     if (isRedisAvailable()) {
       await redis.del(key);
     }
@@ -86,7 +72,6 @@ export const storeSession = async (
 ): Promise<void> => {
   const key = generateSessionKey(sessionId);
   try {
-    lru.set(key, data, { ttl: SESSION_TTL_SECONDS * 1000 });
     if (isRedisAvailable()) {
       await redis.set(key, JSON.stringify(data), { EX: SESSION_TTL_SECONDS });
     }
@@ -100,16 +85,10 @@ export const getSession = async (
 ): Promise<SessionData | null> => {
   const key = generateSessionKey(sessionId);
   try {
-    const memoryData = lru.get(key) as SessionData | undefined;
-    if (memoryData !== undefined) {
-      return memoryData;
-    }
     if (isRedisAvailable()) {
       const redisValue = await redis.get(key);
       if (redisValue) {
-        const parsed = JSON.parse(redisValue) as SessionData;
-        lru.set(key, parsed, { ttl: 5 * 60 * 1000 });
-        return parsed;
+        return JSON.parse(redisValue) as SessionData;
       }
     }
   } catch (error) {
@@ -121,7 +100,6 @@ export const getSession = async (
 export const deleteSession = async (sessionId: string): Promise<void> => {
   const key = generateSessionKey(sessionId);
   try {
-    lru.delete(key);
     if (isRedisAvailable()) {
       await redis.del(key);
     }
@@ -133,16 +111,10 @@ export const deleteSession = async (sessionId: string): Promise<void> => {
 // --- Generic Cache Helpers ---
 export const getCache = async <T>(key: string): Promise<T | null> => {
   try {
-    const memoryData = lru.get(key) as T | undefined;
-    if (memoryData !== undefined) {
-      return memoryData;
-    }
     if (isRedisAvailable()) {
       const data = await redis.get(key);
       if (data) {
-        const parsed = JSON.parse(data) as T;
-        lru.set(key, parsed, { ttl: 60 * 1000 });
-        return parsed;
+        return JSON.parse(data) as T;
       }
     }
   } catch (error) {
@@ -157,7 +129,6 @@ export const setCache = async <T>(
   ttlSeconds: number = REDIS_TTL_SECONDS
 ): Promise<void> => {
   try {
-    lru.set(key, value, { ttl: Math.min(ttlSeconds * 1000, 5 * 60 * 1000) });
     if (isRedisAvailable()) {
       await redis.set(key, JSON.stringify(value), { EX: ttlSeconds });
     }
@@ -168,7 +139,6 @@ export const setCache = async <T>(
 
 export const deleteCachePattern = async (pattern: string): Promise<void> => {
   try {
-    lru.clear();
     if (isRedisAvailable()) {
       const keys = await redis.keys(pattern);
       if (keys && keys.length > 0) {

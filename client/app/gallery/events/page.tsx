@@ -186,9 +186,7 @@ export default function EventsGallery() {
                           ) : (
                             <button
                               type="button"
-                              onClick={() =>
-                                setSelectedEventsModalAlbum(album)
-                              }
+                              onClick={() => setSelectedEventsModalAlbum(album)}
                               className="bg-[#1e293b] hover:bg-[#0f172a] text-white px-6 py-2.5 rounded font-semibold text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
                             >
                               View Event Details
@@ -277,4 +275,3 @@ export default function EventsGallery() {
     </div>
   );
 }
-

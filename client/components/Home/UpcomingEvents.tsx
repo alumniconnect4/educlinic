@@ -137,10 +137,11 @@ export function UpcomingEvents() {
                   setFilter('upcoming');
                   setPage(1);
                 }}
-                className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${filter === 'upcoming'
+                className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${
+                  filter === 'upcoming'
                     ? 'bg-white shadow-sm text-[#a62025]'
                     : 'text-gray-500 hover:text-gray-700'
-                  }`}
+                }`}
               >
                 Upcoming
               </button>
@@ -149,10 +150,11 @@ export function UpcomingEvents() {
                   setFilter('past');
                   setPage(1);
                 }}
-                className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${filter === 'past'
+                className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${
+                  filter === 'past'
                     ? 'bg-white shadow-sm text-[#a62025]'
                     : 'text-gray-500 hover:text-gray-700'
-                  }`}
+                }`}
               >
                 Past
               </button>
@@ -210,10 +212,11 @@ export function UpcomingEvents() {
                     setFilter('upcoming');
                     setPage(1);
                   }}
-                  className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${filter === 'upcoming'
+                  className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${
+                    filter === 'upcoming'
                       ? 'bg-white shadow-sm text-[#a62025]'
                       : 'text-gray-500 hover:text-gray-700'
-                    }`}
+                  }`}
                 >
                   Upcoming
                 </button>
@@ -222,10 +225,11 @@ export function UpcomingEvents() {
                     setFilter('past');
                     setPage(1);
                   }}
-                  className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${filter === 'past'
+                  className={`px-5 py-2 rounded text-sm font-medium transition-all cursor-pointer ${
+                    filter === 'past'
                       ? 'bg-white shadow-sm text-[#a62025]'
                       : 'text-gray-500 hover:text-gray-700'
-                    }`}
+                  }`}
                 >
                   Past
                 </button>
@@ -288,27 +292,30 @@ export function UpcomingEvents() {
                 )}
               </div>
 
-              {!loading && !errorEvents && events.length > 0 && totalPages > 1 && (
-                <div className="flex justify-between items-center mt-auto border-t border-gray-100 pt-5">
-                  <button
-                    onClick={handlePrev}
-                    disabled={page === 1}
-                    className="p-1 text-gray-400 hover:text-[#a62025] disabled:opacity-30 disabled:hover:text-gray-400 transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft size={22} />
-                  </button>
-                  <span className="text-xs font-medium text-gray-500">
-                    Page {page} of {totalPages}
-                  </span>
-                  <button
-                    onClick={handleNext}
-                    disabled={page === totalPages}
-                    className="p-1 text-gray-400 hover:text-[#a62025] disabled:opacity-30 disabled:hover:text-gray-400 transition-colors cursor-pointer"
-                  >
-                    <ChevronRight size={22} />
-                  </button>
-                </div>
-              )}
+              {!loading &&
+                !errorEvents &&
+                events.length > 0 &&
+                totalPages > 1 && (
+                  <div className="flex justify-between items-center mt-auto border-t border-gray-100 pt-5">
+                    <button
+                      onClick={handlePrev}
+                      disabled={page === 1}
+                      className="p-1 text-gray-400 hover:text-[#a62025] disabled:opacity-30 disabled:hover:text-gray-400 transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft size={22} />
+                    </button>
+                    <span className="text-xs font-medium text-gray-500">
+                      Page {page} of {totalPages}
+                    </span>
+                    <button
+                      onClick={handleNext}
+                      disabled={page === totalPages}
+                      className="p-1 text-gray-400 hover:text-[#a62025] disabled:opacity-30 disabled:hover:text-gray-400 transition-colors cursor-pointer"
+                    >
+                      <ChevronRight size={22} />
+                    </button>
+                  </div>
+                )}
             </div>
 
             <div className="lg:col-span-8">
@@ -342,7 +349,8 @@ export function UpcomingEvents() {
                     No upcoming events
                   </h3>
                   <p className="text-sm text-gray-500 max-w-sm mb-4">
-                    There are no upcoming events scheduled at this moment. Stay tuned or browse all campus activities.
+                    There are no upcoming events scheduled at this moment. Stay
+                    tuned or browse all campus activities.
                   </p>
                   <Link
                     href="/events"
@@ -417,10 +425,11 @@ export function UpcomingEvents() {
                             className="mt-8 inline-block"
                           >
                             <span
-                              className={`inline-flex items-center gap-2 bg-[#a62025] hover:bg-[#85161a] text-white text-[13px] font-semibold px-5 py-2.5 rounded transition-all shadow-sm ${navigatingId === event.id
+                              className={`inline-flex items-center gap-2 bg-[#a62025] hover:bg-[#85161a] text-white text-[13px] font-semibold px-5 py-2.5 rounded transition-all shadow-sm ${
+                                navigatingId === event.id
                                   ? 'opacity-80 cursor-wait'
                                   : 'cursor-pointer'
-                                }`}
+                              }`}
                             >
                               {navigatingId === event.id ? (
                                 <>

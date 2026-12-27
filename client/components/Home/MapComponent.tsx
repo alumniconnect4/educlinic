@@ -11,7 +11,8 @@ type ClusterLike = {
 };
 
 const setupLeafletIcons = () => {
-  const defaultIconPrototype = L.Icon.Default.prototype as typeof L.Icon.Default.prototype & {
+  const defaultIconPrototype = L.Icon.Default
+    .prototype as typeof L.Icon.Default.prototype & {
     _getIconUrl?: () => string;
   };
 
@@ -84,10 +85,14 @@ const generateMarkerPositions = (
   latitudeStep: number,
   longitudeStep: number
 ) =>
-  Array.from({ length: count }, (_, index) => [
-    baseLatitude + (index % 10) * latitudeStep,
-    baseLongitude + (index % 10) * longitudeStep,
-  ] as [number, number]);
+  Array.from(
+    { length: count },
+    (_, index) =>
+      [
+        baseLatitude + (index % 10) * latitudeStep,
+        baseLongitude + (index % 10) * longitudeStep,
+      ] as [number, number]
+  );
 
 const p1Positions = generateMarkerPositions(13, 24.0, 54.0, 0.15, 0.1);
 const p2Positions = generateMarkerPositions(24, 19.0, 72.0, 0.12, 0.08);
@@ -138,39 +143,19 @@ export default function MapComponent() {
         ))}
 
         {p1Positions.map((position, i) => (
-          <Marker
-            key={`p1-${i}`}
-            position={position}
-            icon={customIcon}
-          />
+          <Marker key={`p1-${i}`} position={position} icon={customIcon} />
         ))}
         {p2Positions.map((position, i) => (
-          <Marker
-            key={`p2-${i}`}
-            position={position}
-            icon={customIcon}
-          />
+          <Marker key={`p2-${i}`} position={position} icon={customIcon} />
         ))}
         {p3Positions.map((position, i) => (
-          <Marker
-            key={`p3-${i}`}
-            position={position}
-            icon={customIcon}
-          />
+          <Marker key={`p3-${i}`} position={position} icon={customIcon} />
         ))}
         {p4Positions.map((position, i) => (
-          <Marker
-            key={`p4-${i}`}
-            position={position}
-            icon={customIcon}
-          />
+          <Marker key={`p4-${i}`} position={position} icon={customIcon} />
         ))}
         {p5Positions.map((position, i) => (
-          <Marker
-            key={`p5-${i}`}
-            position={position}
-            icon={customIcon}
-          />
+          <Marker key={`p5-${i}`} position={position} icon={customIcon} />
         ))}
       </MarkerClusterGroup>
     </MapContainer>

@@ -1,0 +1,549 @@
+{
+  "info": {
+    "name": "EduClinic API",
+    "description": "Role-based & feature-based Postman collection for EduClinic Server.\n\nHierarchy:\n- 0: SUPER_ADMIN\n- 1: ADMIN\n- 2: ALUMNI\n- 3: USER",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" }
+  ],
+  "item": [
+    {
+      "name": "01. Public & Auth",
+      "description": "Public endpoints, login/logout, and current user session.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Register (Public USER / ALUMNI)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"USER\",\n  \"schoolCategory\": \"School_of_Engineering\",\n  \"phoneNumber\": \"9876543210\",\n  \"course\": \"B.Tech CSE\",\n  \"batchFrom\": \"2021\",\n  \"batchTo\": \"2025\",\n  \"idCardUrl\": \"https://example.com/id.png\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login (User / Alumni / Any)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.sessionId) { pm.environment.set('sessionId', res.sessionId); pm.environment.set('token', res.sessionId); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (Admin / Super Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.token) { pm.environment.set('token', res.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin-portal/login"
+          }
+        },
+        {
+          "name": "Get Current User (USER)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout (Auth)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        },
+        {
+          "name": "Logout (Admin Portal)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin-portal/logout"
+          }
+        },
+        {
+          "name": "AI Assistant Ask (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Tell me about upcoming alumni events\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/ask"
+          }
+        },
+        {
+          "name": "Submit Help Ticket (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"phone\": \"9876543210\",\n  \"title\": \"Login issue\",\n  \"description\": \"Unable to reset password\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin-portal/help-tickets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Super Admin (Level 0)",
+      "description": "Endpoints restricted to SUPER_ADMIN (level 0).",
+      "item": [
+        {
+          "name": "Register Any User (USER / ALUMNI / ADMIN / SUPER_ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Admin\",\n  \"email\": \"newadmin@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"ADMIN\",\n  \"schoolCategory\": \"School_of_Engineering\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin-portal/register"
+          }
+        },
+        {
+          "name": "List Admins",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin-portal/admins?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Create Admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"School Admin\",\n  \"email\": \"schooladmin@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"ADMIN\",\n  \"schoolCategory\": \"School_of_Engineering\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin-portal/admins"
+          }
+        },
+        {
+          "name": "Update Admin",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Admin Name\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin-portal/admins/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete Admin",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/admin-portal/admins/{{userId}}"
+          }
+        },
+        {
+          "name": "Export Users / Admins",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin-portal/export-users?type=users"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Admin (Level 1)",
+      "description": "Endpoints requiring ADMIN (level 1) or SUPER_ADMIN (level 0).",
+      "item": [
+        {
+          "name": "Profile & Media",
+          "item": [
+            {
+              "name": "Get Admin Profile",
+              "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/profile" }
+            },
+            {
+              "name": "Update Admin Profile",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Admin Updated\",\n  \"bio\": \"Administrator\"\n}" },
+                "url": "{{baseUrl}}/api/admin-portal/profile"
+              }
+            },
+            {
+              "name": "Change Admin Password",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Password123!\",\n  \"newPassword\": \"NewPassword123!\"\n}" },
+                "url": "{{baseUrl}}/api/admin-portal/change-password"
+              }
+            },
+            {
+              "name": "Upload Admin Image",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"image\": \"data:image/png;base64,...\"\n}" },
+                "url": "{{baseUrl}}/api/admin-portal/upload"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Alumni & Students",
+          "item": [
+            {
+              "name": "List Alumni & Students",
+              "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/alumni-students?page=1&limit=10" }
+            },
+            {
+              "name": "Create Alumni / Student",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Alumni Member\",\n  \"email\": \"alumni@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"ALUMNI\",\n  \"schoolCategory\": \"School_of_Engineering\"\n}"
+                },
+                "url": "{{baseUrl}}/api/admin-portal/alumni-students"
+              }
+            },
+            {
+              "name": "Update Alumni / Student",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Alumni\"\n}" },
+                "url": "{{baseUrl}}/api/admin-portal/alumni-students/{{userId}}"
+              }
+            },
+            {
+              "name": "Delete Alumni / Student",
+              "request": { "method": "DELETE", "url": "{{baseUrl}}/api/admin-portal/alumni-students/{{userId}}" }
+            }
+          ]
+        },
+        {
+          "name": "Pending Requests",
+          "item": [
+            {
+              "name": "List Pending Requests",
+              "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/pending-requests?page=1&limit=10" }
+            },
+            {
+              "name": "Approve Pending Request",
+              "request": { "method": "PUT", "url": "{{baseUrl}}/api/admin-portal/pending-requests/{{userId}}/approve" }
+            },
+            {
+              "name": "Decline Pending Request",
+              "request": { "method": "DELETE", "url": "{{baseUrl}}/api/admin-portal/pending-requests/{{userId}}/decline" }
+            }
+          ]
+        },
+        {
+          "name": "Analytics",
+          "item": [
+            { "name": "Overview Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/analytics/overview" } },
+            { "name": "School Stats by Role", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/analytics/school/ALUMNI" } },
+            { "name": "Recent Events", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/analytics/recent-events" } },
+            { "name": "Community Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/analytics/community" } },
+            { "name": "Help Ticket Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/analytics/help-tickets" } },
+            { "name": "User Registration Analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/analytics/user-registrations" } }
+          ]
+        },
+        {
+          "name": "Help Tickets",
+          "item": [
+            { "name": "List Help Tickets", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin-portal/help-tickets" } },
+            {
+              "name": "Update Help Ticket Status",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"status\": \"RESOLVED\"\n}" },
+                "url": "{{baseUrl}}/api/admin-portal/help-tickets/{{ticketId}}/status"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Events Management",
+          "item": [
+            {
+              "name": "Create Event",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Annual Alumni Meet\",\n  \"description\": \"Networking & keynote\",\n  \"organizedBy\": \"Alumni Cell\",\n  \"place\": \"Main Auditorium\",\n  \"eventType\": \"OFFLINE\",\n  \"visibility\": \"GLOBAL\",\n  \"startDate\": \"2027-02-01T10:00:00.000Z\",\n  \"endDate\": \"2027-02-01T17:00:00.000Z\"\n}"
+                },
+                "url": "{{baseUrl}}/api/events/create"
+              }
+            },
+            {
+              "name": "Update Event",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"place\": \"Conference Hall B\"\n}" },
+                "url": "{{baseUrl}}/api/events/update/{{eventId}}"
+              }
+            },
+            { "name": "Delete Event", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/events/delete/{{eventId}}" } },
+            { "name": "Get Event Registrations", "request": { "method": "GET", "url": "{{baseUrl}}/api/events/registrations/{{eventId}}/20/0" } },
+            { "name": "Unregister Event Registration", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/events/registrations/1" } }
+          ]
+        },
+        {
+          "name": "Gallery Management",
+          "item": [
+            {
+              "name": "Create Album",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"title\": \"Convocation 2026\",\n  \"description\": \"Campus convocation highlights\"\n}" },
+                "url": "{{baseUrl}}/api/gallery/create"
+              }
+            },
+            {
+              "name": "Update Album",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"title\": \"Convocation 2026 Updated\"\n}" },
+                "url": "{{baseUrl}}/api/gallery/update/{{albumId}}"
+              }
+            },
+            { "name": "Delete Album", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/gallery/delete/{{albumId}}" } },
+            {
+              "name": "Add Images to Album",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"images\": [\"https://example.com/photo1.jpg\"]\n}" },
+                "url": "{{baseUrl}}/api/gallery/{{albumId}}/images"
+              }
+            },
+            {
+              "name": "Add Single Image to Album",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"imageUrl\": \"https://example.com/photo2.jpg\"\n}" },
+                "url": "{{baseUrl}}/api/gallery/{{albumId}}/image"
+              }
+            },
+            {
+              "name": "Delete Bulk Images",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"imageIds\": [1, 2]\n}" },
+                "url": "{{baseUrl}}/api/gallery/images/bulk"
+              }
+            },
+            { "name": "Delete Single Image", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/gallery/image/{{imageId}}" } }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. User & Alumni Features (Level 2 / 3)",
+      "description": "Authenticated user features available to USER (3), ALUMNI (2), ADMIN (1), and SUPER_ADMIN (0).",
+      "item": [
+        {
+          "name": "Users & Profile",
+          "item": [
+            { "name": "List Users", "request": { "method": "GET", "url": "{{baseUrl}}/api/users" } },
+            { "name": "List Developers", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/developers" } },
+            { "name": "Get User by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/users/{{userId}}" } },
+            {
+              "name": "Update My Profile",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Name\",\n  \"bio\": \"Software Engineer\"\n}" },
+                "url": "{{baseUrl}}/api/users/profile"
+              }
+            },
+            { "name": "Block User", "request": { "method": "POST", "url": "{{baseUrl}}/api/users/{{userId}}/block" } },
+            { "name": "Unblock User", "request": { "method": "POST", "url": "{{baseUrl}}/api/users/{{userId}}/unblock" } }
+          ]
+        },
+        {
+          "name": "Posts & Comments",
+          "item": [
+            { "name": "List Posts", "request": { "method": "GET", "url": "{{baseUrl}}/api/posts" } },
+            { "name": "Get Post by ID", "request": { "method": "GET", "url": "{{baseUrl}}/api/posts/{{postId}}" } },
+            {
+              "name": "Create Post",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"content\": \"Hello EduClinic community!\"\n}" },
+                "url": "{{baseUrl}}/api/posts"
+              }
+            },
+            {
+              "name": "Upload Post Image",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"image\": \"data:image/png;base64,...\"\n}" },
+                "url": "{{baseUrl}}/api/posts/upload"
+              }
+            },
+            { "name": "Toggle Post Like", "request": { "method": "POST", "url": "{{baseUrl}}/api/posts/{{postId}}/like" } },
+            { "name": "Get Post Comments", "request": { "method": "GET", "url": "{{baseUrl}}/api/posts/{{postId}}/comments" } },
+            {
+              "name": "Create Comment",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"content\": \"Great post!\"\n}" },
+                "url": "{{baseUrl}}/api/posts/{{postId}}/comments"
+              }
+            },
+            { "name": "Get Comment Replies", "request": { "method": "GET", "url": "{{baseUrl}}/api/posts/comments/{{commentId}}/replies" } },
+            { "name": "Toggle Comment Like", "request": { "method": "POST", "url": "{{baseUrl}}/api/posts/comments/{{commentId}}/like" } },
+            { "name": "Delete Post", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/posts/{{postId}}" } },
+            { "name": "Delete Comment", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/posts/comments/{{commentId}}" } }
+          ]
+        },
+        {
+          "name": "Follow",
+          "item": [
+            {
+              "name": "Follow User",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"toFollowUserId\": 2\n}" },
+                "url": "{{baseUrl}}/api/follow"
+              }
+            },
+            {
+              "name": "Unfollow User",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"toUnfollowUserId\": 2\n}" },
+                "url": "{{baseUrl}}/api/follow"
+              }
+            },
+            { "name": "Get Followers", "request": { "method": "GET", "url": "{{baseUrl}}/api/follow/{{userId}}/followers" } },
+            { "name": "Get Following", "request": { "method": "GET", "url": "{{baseUrl}}/api/follow/{{userId}}/following" } },
+            { "name": "Get Follow Counts", "request": { "method": "GET", "url": "{{baseUrl}}/api/follow/{{userId}}/counts" } }
+          ]
+        },
+        {
+          "name": "Chat",
+          "item": [
+            { "name": "Get Conversations", "request": { "method": "GET", "url": "{{baseUrl}}/api/chat/conversations" } },
+            { "name": "Get Messages with Partner", "request": { "method": "GET", "url": "{{baseUrl}}/api/chat/messages/{{partnerId}}" } },
+            {
+              "name": "Send Message",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"receiverId\": 2,\n  \"content\": \"Hi there!\"\n}" },
+                "url": "{{baseUrl}}/api/chat/send"
+              }
+            },
+            { "name": "Mark Messages as Read", "request": { "method": "POST", "url": "{{baseUrl}}/api/chat/read/{{partnerId}}" } },
+            {
+              "name": "Edit Message",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": { "mode": "raw", "raw": "{\n  \"content\": \"Edited message\"\n}" },
+                "url": "{{baseUrl}}/api/chat/messages/{{messageId}}"
+              }
+            },
+            { "name": "Delete Message", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/chat/messages/{{messageId}}" } },
+            { "name": "Clear Chat", "request": { "method": "POST", "url": "{{baseUrl}}/api/chat/clear/{{partnerId}}" } }
+          ]
+        },
+        {
+          "name": "Events & Gallery (Public / Register)",
+          "item": [
+            { "name": "List All Events", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/events/all/10/0" } },
+            { "name": "Get Event by ID", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/events/{{eventId}}" } },
+            {
+              "name": "Register for Event (USER)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Student Name\",\n  \"email\": \"student@example.com\",\n  \"countryCode\": \"+91\",\n  \"contactNo\": \"9876543210\"\n}"
+                },
+                "url": "{{baseUrl}}/api/events/register/{{eventId}}"
+              }
+            },
+            { "name": "List All Albums", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/gallery/all/10/0" } },
+            { "name": "Get Album by ID", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/gallery/{{albumId}}" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

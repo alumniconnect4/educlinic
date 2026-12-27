@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middleware/auth.js';
+import { authenticate } from '../middleware/authentication.js';
+import { requireRole } from '../middleware/authorization.js';
 import {
   getConversations,
   getMessagesWithUser,
@@ -12,7 +13,7 @@ import {
 
 const router: Router = Router();
 
-router.use(authMiddleware());
+router.use(authenticate, requireRole('USER'));
 
 router.get('/conversations', getConversations);
 router.get('/messages/:partnerId', getMessagesWithUser);

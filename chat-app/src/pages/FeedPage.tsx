@@ -10,7 +10,15 @@ import { X, Sparkles } from 'lucide-react';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
 
 export const FeedPage: React.FC = () => {
-  const { users, currentUser, addComment, addPost, posts, toggleLike, upsertPosts } = useStore();
+  const {
+    users,
+    currentUser,
+    addComment,
+    addPost,
+    posts,
+    toggleLike,
+    upsertPosts,
+  } = useStore();
   const [feedPosts, setFeedPosts] = useState<Post[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);

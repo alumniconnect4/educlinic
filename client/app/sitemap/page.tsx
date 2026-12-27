@@ -1,7 +1,15 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ExternalLink, MapPin, Compass, Calendar, Image as ImageIcon, BookOpen, Users } from 'lucide-react';
+import {
+  ExternalLink,
+  MapPin,
+  Compass,
+  Calendar,
+  Image as ImageIcon,
+  BookOpen,
+  Users,
+} from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'HTML Sitemap',
@@ -30,37 +38,92 @@ const sitemapSections: SitemapSection[] = [
     title: 'Main Navigation',
     icon: Compass,
     links: [
-      { name: 'Home', href: '/', description: 'Alumni portal homepage, featured stories, and map' },
-      { name: 'About Us', href: '/about', description: 'Leadership messages and about Baba Farid Group of Institutions' },
-      { name: 'Events & Reunions', href: '/events', description: 'Upcoming alumni gatherings, webinars, and conferences' },
-      { name: 'Alumni Directory / Portal', href: '/alumni', description: 'Search and connect with BFGI alumni' },
-      { name: 'Contact Alumni Cell', href: '/contact', description: 'Reach out to BFGI Alumni Relations Office' },
-      { name: 'Alumni Login / Registration', href: '/auth', description: 'Sign in or register your alumni profile' },
+      {
+        name: 'Home',
+        href: '/',
+        description: 'Alumni portal homepage, featured stories, and map',
+      },
+      {
+        name: 'About Us',
+        href: '/about',
+        description:
+          'Leadership messages and about Baba Farid Group of Institutions',
+      },
+      {
+        name: 'Events & Reunions',
+        href: '/events',
+        description: 'Upcoming alumni gatherings, webinars, and conferences',
+      },
+      {
+        name: 'Alumni Directory / Portal',
+        href: '/alumni',
+        description: 'Search and connect with BFGI alumni',
+      },
+      {
+        name: 'Contact Alumni Cell',
+        href: '/contact',
+        description: 'Reach out to BFGI Alumni Relations Office',
+      },
+      {
+        name: 'Alumni Login / Registration',
+        href: '/auth',
+        description: 'Sign in or register your alumni profile',
+      },
     ],
   },
   {
     title: 'Galleries & Memories',
     icon: ImageIcon,
     links: [
-      { name: 'Campus & Event Gallery', href: '/gallery', description: 'Full photo galleries and album collections' },
-      { name: 'Event Albums', href: '/gallery/events', description: 'Convocations, tech fests, and alumni meets' },
-      { name: 'Campus Life Gallery', href: '/gallery/campus-life', description: 'Campus infrastructure, labs, and student activities' },
+      {
+        name: 'Campus & Event Gallery',
+        href: '/gallery',
+        description: 'Full photo galleries and album collections',
+      },
+      {
+        name: 'Event Albums',
+        href: '/gallery/events',
+        description: 'Convocations, tech fests, and alumni meets',
+      },
+      {
+        name: 'Campus Life Gallery',
+        href: '/gallery/campus-life',
+        description: 'Campus infrastructure, labs, and student activities',
+      },
     ],
   },
   {
     title: 'Research, Innovation & Incubation',
     icon: BookOpen,
     links: [
-      { name: 'Research & Development Cell', href: '/research/rnd-cell', description: 'Patents, publications, and Centers of Excellence' },
-      { name: 'Incubation & Entrepreneurship', href: '/research/incubation', description: 'Startup incubation, mentorship, and seed grants' },
+      {
+        name: 'Research & Development Cell',
+        href: '/research/rnd-cell',
+        description: 'Patents, publications, and Centers of Excellence',
+      },
+      {
+        name: 'Incubation & Entrepreneurship',
+        href: '/research/incubation',
+        description: 'Startup incubation, mentorship, and seed grants',
+      },
     ],
   },
   {
     title: 'Community & Chat',
     icon: Users,
     links: [
-      { name: 'BFGI Alumni Chat App (app.bfgiconnect.com)', href: 'https://app.bfgiconnect.com', external: true, description: 'Real-time chat and networking platform' },
-      { name: 'XML Sitemap Feed (sitemap.xml)', href: '/sitemap.xml', external: true, description: 'Machine-readable XML sitemap for search engines' },
+      {
+        name: 'BFGI Alumni Chat App (app.bfgiconnect.com)',
+        href: 'https://app.bfgiconnect.com',
+        external: true,
+        description: 'Real-time chat and networking platform',
+      },
+      {
+        name: 'XML Sitemap Feed (sitemap.xml)',
+        href: '/sitemap.xml',
+        external: true,
+        description: 'Machine-readable XML sitemap for search engines',
+      },
     ],
   },
 ];
@@ -77,7 +140,8 @@ export default function SitemapPage() {
             BFGI Connect Sitemap
           </h1>
           <p className="mt-3 text-base text-gray-600 max-w-2xl mx-auto">
-            Find everything on the official Baba Farid Group of Institutions Alumni Portal.
+            Find everything on the official Baba Farid Group of Institutions
+            Alumni Portal.
           </p>
         </div>
 
@@ -93,7 +157,9 @@ export default function SitemapPage() {
                   <div className="p-2.5 rounded-lg bg-red-50 text-[#a62025]">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h2 className="text-xl font-bold text-gray-900">{section.title}</h2>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    {section.title}
+                  </h2>
                 </div>
 
                 <ul className="space-y-4">
@@ -106,9 +172,13 @@ export default function SitemapPage() {
                         className="text-base font-semibold text-gray-800 group-hover:text-[#a62025] transition-colors inline-flex items-center gap-1.5"
                       >
                         <span>{link.name}</span>
-                        {link.external && <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#a62025]" />}
+                        {link.external && (
+                          <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#a62025]" />
+                        )}
                       </Link>
-                      <p className="text-xs text-gray-500 mt-0.5">{link.description}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">
+                        {link.description}
+                      </p>
                     </li>
                   ))}
                 </ul>

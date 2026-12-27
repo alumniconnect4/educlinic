@@ -1,5 +1,6 @@
 import express from 'express';
-import { authMiddleware } from '../middleware/auth.js';
+import { authenticate } from '../middleware/authentication.js';
+import { requireRole } from '../middleware/authorization.js';
 import {
   getAllUsers,
   getDevelopers,
@@ -11,11 +12,11 @@ import {
 
 const router: express.Router = express.Router();
 
-router.get('/', authMiddleware(), getAllUsers);
-router.get('/developers', authMiddleware(), getDevelopers);
-router.get('/:id', authMiddleware(), getUserById);
-router.post('/:id/block', authMiddleware(), blockUser);
-router.post('/:id/unblock', authMiddleware(), unblockUser);
-router.put('/profile', authMiddleware(), updateProfile);
+router.get('/', authenticate, requireRole('USER'), getAllUsers);
+router.get('/developers', authenticate, requireRole('USER'), getDevelopers);
+router.get('/:id', authenticate, requireRole('USER'), getUserById);
+router.post('/:id/block', authenticate, requireRole('USER'), blockUser);
+router.post('/:id/unblock', authenticate, requireRole('USER'), unblockUser);
+router.put('/profile', authenticate, requireRole('USER'), updateProfile);
 
 export default router;

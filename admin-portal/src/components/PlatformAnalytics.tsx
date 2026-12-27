@@ -14,13 +14,7 @@ import {
   FileText,
   Loader2,
 } from 'lucide-react';
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-} from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { SchoolDistributionChart } from './SchoolDistributionChart';
 import { type SchoolStatItem } from '@/lib/analyticsColors';
 import {
@@ -260,7 +254,10 @@ export function PlatformAnalytics({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-300 pb-2">
         <h2 className="text-xl font-bold text-gray-800">Platform Analytics</h2>
 
-        <div className="flex flex-wrap items-center gap-2" ref={menuContainerRef}>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          ref={menuContainerRef}
+        >
           {(stats.pendingRequests ?? 0) > 0 && (
             <Link
               to="/users/pending-requests"

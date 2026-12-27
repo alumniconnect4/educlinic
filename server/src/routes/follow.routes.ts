@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middleware/auth.js';
+import { authenticate } from '../middleware/authentication.js';
+import { requireRole } from '../middleware/authorization.js';
 import {
   followUser,
   unfollowUser,
@@ -10,10 +11,25 @@ import {
 
 const router: Router = Router();
 
-router.post('/', authMiddleware(), followUser);
-router.delete('/', authMiddleware(), unfollowUser);
-router.get('/:userId/followers', authMiddleware(), getFollowers);
-router.get('/:userId/following', authMiddleware(), getFollowing);
-router.get('/:userId/counts', authMiddleware(), getFollowCounts);
+router.post('/', authenticate, requireRole('USER'), followUser);
+router.delete('/', authenticate, requireRole('USER'), unfollowUser);
+router.get(
+  '/:userId/followers',
+  authenticate,
+  requireRole('USER'),
+  getFollowers
+);
+router.get(
+  '/:userId/following',
+  authenticate,
+  requireRole('USER'),
+  getFollowing
+);
+router.get(
+  '/:userId/counts',
+  authenticate,
+  requireRole('USER'),
+  getFollowCounts
+);
 
 export default router;

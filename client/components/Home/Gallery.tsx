@@ -78,8 +78,9 @@ const Gallery = () => {
       <div className="w-full px-4 md:px-8 lg:px-16 xl:px-32">
         {/* Section Header */}
         <div
-          className={`flex justify-between items-center mb-8 transition-all duration-700 ease-out transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
+          className={`flex justify-between items-center mb-8 transition-all duration-700 ease-out transform ${
+            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+          }`}
         >
           <h2 className="text-2xl sm:text-3xl font-bold text-[#1e293b]">
             Gallery
@@ -113,7 +114,8 @@ const Gallery = () => {
               No Gallery Albums
             </h3>
             <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-sm">
-              Campus life moments and event photo collections will appear here once published.
+              Campus life moments and event photo collections will appear here
+              once published.
             </p>
           </div>
         ) : (
@@ -122,10 +124,11 @@ const Gallery = () => {
               <Link
                 key={item.id}
                 href={`/gallery/events/${item.id}`}
-                className={`flex flex-col gap-3 group cursor-pointer transition-all duration-700 ease-out transform ${isVisible
+                className={`flex flex-col gap-3 group cursor-pointer transition-all duration-700 ease-out transform ${
+                  isVisible
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-10'
-                  }`}
+                }`}
                 style={{ transitionDelay: `${index * 150}ms` }}
               >
                 {/* Image Container with rounded-xl */}

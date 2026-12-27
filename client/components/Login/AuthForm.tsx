@@ -53,7 +53,9 @@ const AuthForm = () => {
       if (bytes.length >= 12) {
         const ftyp = String.fromCharCode(...bytes.slice(4, 8));
         if (ftyp === 'ftyp') {
-          const brand = String.fromCharCode(...bytes.slice(8, 12)).toLowerCase();
+          const brand = String.fromCharCode(
+            ...bytes.slice(8, 12)
+          ).toLowerCase();
           const heicBrands = [
             'heic',
             'heix',
@@ -115,8 +117,14 @@ const AuthForm = () => {
 
       // Check TIFF (II*\0 or MM\0*)
       if (
-        (bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 0x2a && bytes[3] === 0x00) ||
-        (bytes[0] === 0x4d && bytes[1] === 0x4d && bytes[2] === 0x00 && bytes[3] === 0x2a)
+        (bytes[0] === 0x49 &&
+          bytes[1] === 0x49 &&
+          bytes[2] === 0x2a &&
+          bytes[3] === 0x00) ||
+        (bytes[0] === 0x4d &&
+          bytes[1] === 0x4d &&
+          bytes[2] === 0x00 &&
+          bytes[3] === 0x2a)
       ) {
         return {
           valid: false,
@@ -165,7 +173,9 @@ const AuthForm = () => {
     }
   };
 
-  const validateImageFile = (file: File): { valid: boolean; error?: string } => {
+  const validateImageFile = (
+    file: File
+  ): { valid: boolean; error?: string } => {
     const fileName = file.name.toLowerCase();
     const fileType = file.type ? file.type.toLowerCase().trim() : '';
 
@@ -349,7 +359,8 @@ const AuthForm = () => {
         }
         const sanitized = phoneNumber.replace(/[\s\-\(\)\+]/g, '');
         if (!/^\d{10,15}$/.test(sanitized)) {
-          const msg = 'Phone number must be a valid number with 10 to 15 digits.';
+          const msg =
+            'Phone number must be a valid number with 10 to 15 digits.';
           setPhoneError(msg);
           toast.error(msg);
           setIsLoading(false);
@@ -482,7 +493,10 @@ const AuthForm = () => {
           return;
         }
 
-        const degreeCheck = isValidImagePayload(degreeUrl, 'Degree Certificate');
+        const degreeCheck = isValidImagePayload(
+          degreeUrl,
+          'Degree Certificate'
+        );
         if (!degreeCheck.valid) {
           setError(degreeCheck.error!);
           toast.error(degreeCheck.error!);
@@ -527,9 +541,7 @@ const AuthForm = () => {
           );
           setActiveTab('login');
         } else {
-          useUserStore
-            .getState()
-            .setUser(res.data.user, res.data.sessionId);
+          useUserStore.getState().setUser(res.data.user, res.data.sessionId);
           sessionStorage.setItem('just_logged_in', 'true');
           toast.success('Registered successfully! Logging you in...');
           router.push('/');
@@ -743,7 +755,9 @@ const AuthForm = () => {
                       ) : (
                         <span />
                       )}
-                      <span className={`text-[10px] ${course.length >= 45 ? 'text-red-400' : 'text-gray-400'}`}>
+                      <span
+                        className={`text-[10px] ${course.length >= 45 ? 'text-red-400' : 'text-gray-400'}`}
+                      >
                         {course.length}/50
                       </span>
                     </div>
@@ -985,7 +999,8 @@ const AuthForm = () => {
                           >
                             <Upload className="w-5 h-5 text-gray-400" />
                             <span className="text-xs text-gray-600 font-medium hover:text-[#d60000]">
-                              Click to upload Student ID Card (PNG, JPG, JPEG, WebP)
+                              Click to upload Student ID Card (PNG, JPG, JPEG,
+                              WebP)
                             </span>
                             <span className="text-[10px] text-gray-400">
                               HEIC format is not supported
@@ -1169,7 +1184,8 @@ const AuthForm = () => {
                               </div>
                             )}
                             <p className="text-[10px] text-gray-500 text-center col-span-2">
-                              Supported formats: PNG, JPG, JPEG, WebP. HEIC is not supported.
+                              Supported formats: PNG, JPG, JPEG, WebP. HEIC is
+                              not supported.
                             </p>
                           </div>
                         )}
@@ -1250,8 +1266,9 @@ const AuthForm = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full bg-[#d60000] hover:bg-[#b80000] text-white font-bold py-3 rounded-md transition-all mt-6 shadow-md uppercase tracking-wider text-sm flex items-center justify-center gap-2 ${isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'
-                }`}
+              className={`w-full bg-[#d60000] hover:bg-[#b80000] text-white font-bold py-3 rounded-md transition-all mt-6 shadow-md uppercase tracking-wider text-sm flex items-center justify-center gap-2 ${
+                isLoading ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'
+              }`}
             >
               {isLoading ? (
                 <>

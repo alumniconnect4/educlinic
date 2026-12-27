@@ -9,28 +9,29 @@ import {
   getEventRegistrations,
   unregisterEventRegistration,
 } from '../controller/event.controller.js';
-import { authMiddleware } from '../middleware/auth.js';
-import { adminMiddleware } from '../middleware/admin.middleware.js';
-import { UserRole } from '../../generated/prisma/enums.js';
+import { authenticate } from '../middleware/authentication.js';
+import { requireRole } from '../middleware/authorization.js';
 
 const router: express.Router = express.Router();
 
-router.post('/create', adminMiddleware, createEvent);
-router.post('/register/:id', authMiddleware(), registerEvent);
+router.post('/create', authenticate, requireRole('ADMIN'), createEvent);
+router.post('/register/:id', authenticate, requireRole('USER'), registerEvent);
 router.get(
   '/registrations/:id/:limit/:offset',
-  adminMiddleware,
+  authenticate,
+  requireRole('ADMIN'),
   getEventRegistrations
 );
 router.delete(
   '/registrations/:id',
-  adminMiddleware,
+  authenticate,
+  requireRole('ADMIN'),
   unregisterEventRegistration
 );
 router.get('/all-events/:limit/:offset', getAllEvents);
 router.get('/all/:limit/:offset', getAllEvents);
 router.get('/:id', getEventById);
-router.patch('/update/:id', adminMiddleware, updateEvent);
-router.delete('/delete/:id', adminMiddleware, deleteEvent);
+router.patch('/update/:id', authenticate, requireRole('ADMIN'), updateEvent);
+router.delete('/delete/:id', authenticate, requireRole('ADMIN'), deleteEvent);
 
 export default router;

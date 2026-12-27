@@ -1,0 +1,11 @@
+# Use this workspace to collaborate
+workspace:
+  id: 8ba99e9e-d1f2-4526-9978-a1acad8ad302
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually.
+localResources:
+  collections:
+    - ../postman/collections/EduClinic.postman_collection.json
+  environments:
+    - ../postman/environments/Local.postman_environment.json

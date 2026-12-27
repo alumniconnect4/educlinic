@@ -19,7 +19,12 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import axios, { isAxiosError } from 'axios';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 
 interface UserRecord {
@@ -93,9 +98,7 @@ export default function ManageAlumniStudents() {
       ? initialRoleParam
       : 'ALL'
   );
-  const [schoolFilter, setSchoolFilter] = useState(
-    initialSchoolParam || 'ALL'
-  );
+  const [schoolFilter, setSchoolFilter] = useState(initialSchoolParam || 'ALL');
 
   // Pending Requests Count State
   const [pendingCount, setPendingCount] = useState(0);
@@ -158,7 +161,8 @@ export default function ManageAlumniStudents() {
     setIsFetching(true);
     try {
       const apiUrl = import.meta.env.VITE_API_URL;
-      const schoolQuery = isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
+      const schoolQuery =
+        isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
       const response = await axios.get(
         `${apiUrl}/admin-portal/alumni-students?page=${currentPage}&limit=${itemsPerPage}&search=${searchQuery}&role=${roleFilter}${schoolQuery}`,
         { withCredentials: true }
@@ -196,7 +200,8 @@ export default function ManageAlumniStudents() {
     setIsFetching(true);
     const timer = setTimeout(() => {
       const apiUrl = import.meta.env.VITE_API_URL;
-      const schoolQuery = isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
+      const schoolQuery =
+        isSuperAdmin && schoolFilter !== 'ALL' ? `&school=${schoolFilter}` : '';
       axios
         .get(
           `${apiUrl}/admin-portal/alumni-students?page=${currentPage}&limit=${itemsPerPage}&search=${searchQuery}&role=${roleFilter}${schoolQuery}`,
@@ -237,7 +242,9 @@ export default function ManageAlumniStudents() {
       fileType.includes('heic') ||
       fileType.includes('heif')
     ) {
-      toast.error('HEIC format is not supported. Please upload a PNG, JPEG, JPG, or WebP image.');
+      toast.error(
+        'HEIC format is not supported. Please upload a PNG, JPEG, JPG, or WebP image.'
+      );
       e.target.value = '';
       return;
     }
@@ -247,8 +254,13 @@ export default function ManageAlumniStudents() {
     const lastDotIndex = fileName.lastIndexOf('.');
     const ext = lastDotIndex !== -1 ? fileName.slice(lastDotIndex) : '';
 
-    if (!allowedExts.includes(ext) || (fileType && !allowedMimes.includes(fileType))) {
-      toast.error('Unsupported image format. Allowed formats are PNG, JPEG, JPG, and WebP.');
+    if (
+      !allowedExts.includes(ext) ||
+      (fileType && !allowedMimes.includes(fileType))
+    ) {
+      toast.error(
+        'Unsupported image format. Allowed formats are PNG, JPEG, JPG, and WebP.'
+      );
       e.target.value = '';
       return;
     }
@@ -286,7 +298,9 @@ export default function ManageAlumniStudents() {
       fileType.includes('heic') ||
       fileType.includes('heif')
     ) {
-      toast.error('HEIC format is not supported. Please upload a PNG, JPEG, JPG, or WebP image.');
+      toast.error(
+        'HEIC format is not supported. Please upload a PNG, JPEG, JPG, or WebP image.'
+      );
       e.target.value = '';
       return;
     }
@@ -296,8 +310,13 @@ export default function ManageAlumniStudents() {
     const lastDotIndex = fileName.lastIndexOf('.');
     const ext = lastDotIndex !== -1 ? fileName.slice(lastDotIndex) : '';
 
-    if (!allowedExts.includes(ext) || (fileType && !allowedMimes.includes(fileType))) {
-      toast.error('Unsupported image format. Allowed formats are PNG, JPEG, JPG, and WebP.');
+    if (
+      !allowedExts.includes(ext) ||
+      (fileType && !allowedMimes.includes(fileType))
+    ) {
+      toast.error(
+        'Unsupported image format. Allowed formats are PNG, JPEG, JPG, and WebP.'
+      );
       e.target.value = '';
       return;
     }
@@ -457,7 +476,10 @@ export default function ManageAlumniStudents() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 text-slate-800 text-xs font-semibold rounded-sm border border-slate-300 shadow-2xs">
               <GraduationCap className="w-4 h-4 text-slate-600" />
               <span>
-                School Scope: <strong className="font-bold">{formatSchool(adminSchool)}</strong>
+                School Scope:{' '}
+                <strong className="font-bold">
+                  {formatSchool(adminSchool)}
+                </strong>
               </span>
             </span>
           )}

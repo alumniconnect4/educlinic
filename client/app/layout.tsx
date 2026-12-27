@@ -108,9 +108,7 @@ export const metadata: Metadata = {
       { url: '/favicon.ico', sizes: 'any' },
       { url: '/icon.png', type: 'image/png' },
     ],
-    apple: [
-      { url: '/icon.png', type: 'image/png' },
-    ],
+    apple: [{ url: '/icon.png', type: 'image/png' }],
     shortcut: ['/favicon.ico'],
   },
 };

@@ -15,14 +15,10 @@ import {
   invalidateEventsCache,
 } from '../config/cache.js';
 
+import { getRoleLevel } from '../policy/role.js';
+
 const validEventTypes = new Set<string>(Object.values(EventType));
 const validEventVisibilities = new Set<string>(Object.values(EventVisibility));
-const roleRank: Record<UserRoleEnum, number> = {
-  [UserRole.USER]: 0,
-  [UserRole.ALUMNI]: 1,
-  [UserRole.ADMIN]: 2,
-  [UserRole.SUPER_ADMIN]: 3,
-};
 
 const parseDate = (value: unknown) => {
   const date = new Date(value as string);
@@ -32,7 +28,8 @@ const parseDate = (value: unknown) => {
 const canManageEvent = (
   actor: { id: number; role: UserRoleEnum },
   owner: { id: number; role: UserRoleEnum }
-) => actor.id === owner.id || roleRank[actor.role] > roleRank[owner.role];
+) =>
+  actor.id === owner.id || getRoleLevel(actor.role) < getRoleLevel(owner.role);
 
 const canModifyEvent = (
   userId: number,

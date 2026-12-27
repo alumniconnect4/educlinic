@@ -17,9 +17,7 @@ export default function FloatingBell() {
 
   const handleIsLoggined = async () => {
     try {
-      const session = await useUserStore
-        .getState()
-        .validateOrRefreshSession();
+      const session = await useUserStore.getState().validateOrRefreshSession();
 
       if (session) {
         const baseUrl = process.env.NEXT_PUBLIC_ALUMNI_URL || '/';

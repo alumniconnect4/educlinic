@@ -39,7 +39,8 @@ export const EditAlbumModal: React.FC<EditAlbumModalProps> = ({
 
   useEffect(() => {
     if (album) {
-      const initialEventId = album.events && album.events.length > 0 ? album.events[0].id : null;
+      const initialEventId =
+        album.events && album.events.length > 0 ? album.events[0].id : null;
       setSelectedEventId(initialEventId);
       setFormData({
         name: album.name || '',

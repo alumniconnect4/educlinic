@@ -1,5 +1,6 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middleware/auth.js';
+import { authenticate } from '../middleware/authentication.js';
+import { requireRole } from '../middleware/authorization.js';
 import {
   createPost,
   getAllPosts,
@@ -16,16 +17,31 @@ import {
 
 const router: Router = Router();
 
-router.get('/', authMiddleware(), getAllPosts);
-router.get('/:id', authMiddleware(), getPostById);
-router.get('/:id/comments', authMiddleware(), getPostComments);
-router.get('/comments/:commentId/replies', authMiddleware(), getCommentReplies);
-router.post('/', authMiddleware(), createPost);
-router.post('/upload', authMiddleware(), uploadImage);
-router.post('/:id/like', authMiddleware(), togglePostLike);
-router.post('/:id/comments', authMiddleware(), createComment);
-router.post('/comments/:commentId/like', authMiddleware(), toggleCommentLike);
-router.delete('/:id', authMiddleware(), deletePost);
-router.delete('/comments/:commentId', authMiddleware(), deleteComment);
+router.get('/', authenticate, requireRole('USER'), getAllPosts);
+router.get('/:id', authenticate, requireRole('USER'), getPostById);
+router.get('/:id/comments', authenticate, requireRole('USER'), getPostComments);
+router.get(
+  '/comments/:commentId/replies',
+  authenticate,
+  requireRole('USER'),
+  getCommentReplies
+);
+router.post('/', authenticate, requireRole('USER'), createPost);
+router.post('/upload', authenticate, requireRole('USER'), uploadImage);
+router.post('/:id/like', authenticate, requireRole('USER'), togglePostLike);
+router.post('/:id/comments', authenticate, requireRole('USER'), createComment);
+router.post(
+  '/comments/:commentId/like',
+  authenticate,
+  requireRole('USER'),
+  toggleCommentLike
+);
+router.delete('/:id', authenticate, requireRole('USER'), deletePost);
+router.delete(
+  '/comments/:commentId',
+  authenticate,
+  requireRole('USER'),
+  deleteComment
+);
 
 export default router;

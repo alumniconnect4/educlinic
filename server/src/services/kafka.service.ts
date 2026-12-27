@@ -78,7 +78,9 @@ const ensureTopicsExist = async (
     } catch (err: any) {
       try {
         await admin.disconnect();
-      } catch {}
+      } catch {
+        // ignore disconnect errors during retry
+      }
       if (
         err?.name === 'TopicExistsError' ||
         err?.message?.includes('exists')
@@ -117,7 +119,9 @@ export const startKafkaConsumer = async (io: SocketIOServer) => {
     if (consumer) {
       try {
         await consumer.disconnect();
-      } catch {}
+      } catch {
+        // ignore disconnect errors during retry
+      }
       consumer = null;
     }
 

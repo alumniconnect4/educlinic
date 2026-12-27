@@ -1,7 +1,14 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import { ArrowRight, Menu, X, ChevronDown, Loader2, HelpCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  Menu,
+  X,
+  ChevronDown,
+  Loader2,
+  HelpCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useUserStore, UserStore } from '@/store/useUserStore';
@@ -104,7 +111,12 @@ const MainNav = () => {
 
   // Dynamic route measurement & overflow calculation
   const calculateVisibleCount = useCallback(() => {
-    if (!navContainerRef.current || !logoRef.current || !measureContainerRef.current) return;
+    if (
+      !navContainerRef.current ||
+      !logoRef.current ||
+      !measureContainerRef.current
+    )
+      return;
 
     const containerWidth = navContainerRef.current.clientWidth;
 
@@ -122,7 +134,9 @@ const MainNav = () => {
     const safetyMargin = 32; // Buffer to prevent edge-to-edge collision
     const gap = 16; // Inter-item gap
 
-    const itemEls = measureContainerRef.current.querySelectorAll<HTMLElement>('[data-measure-item]');
+    const itemEls = measureContainerRef.current.querySelectorAll<HTMLElement>(
+      '[data-measure-item]'
+    );
     if (!itemEls || itemEls.length === 0) return;
 
     const itemWidths: number[] = [];
@@ -132,7 +146,8 @@ const MainNav = () => {
 
     const totalWidthAll =
       itemWidths.reduce((sum, w) => sum + w, 0) + (navigation.length - 1) * gap;
-    const availWithoutHamburger = containerWidth - logoWidth - authWidth - safetyMargin;
+    const availWithoutHamburger =
+      containerWidth - logoWidth - authWidth - safetyMargin;
 
     // If all items fit comfortably without hamburger button
     if (totalWidthAll <= availWithoutHamburger) {
@@ -289,9 +304,12 @@ const MainNav = () => {
     }
   };
 
-  const visibleItems = isMounted ? navigation.slice(0, visibleCount) : navigation;
+  const visibleItems = isMounted
+    ? navigation.slice(0, visibleCount)
+    : navigation;
   const hiddenItems = isMounted ? navigation.slice(visibleCount) : [];
-  const hasOverflow = hiddenItems.length > 0 || visibleCount < navigation.length;
+  const hasOverflow =
+    hiddenItems.length > 0 || visibleCount < navigation.length;
 
   return (
     <div className="bg-white w-full shadow-xs border-b border-gray-100 sticky top-0 z-50">
@@ -582,7 +600,9 @@ const MainNav = () => {
               (sub) => sub.path === pathname
             );
             const isDirectActive = pathname === item.path;
-            const isOverflowedFromTop = hiddenItems.some((h) => h.name === item.name);
+            const isOverflowedFromTop = hiddenItems.some(
+              (h) => h.name === item.name
+            );
 
             return (
               <div key={item.name} className="flex flex-col">
@@ -649,7 +669,9 @@ const MainNav = () => {
                 {/* Subroutes Accordion with animation */}
                 <div
                   className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    isExpanded ? 'max-h-[500px] opacity-100 mt-1' : 'max-h-0 opacity-0'
+                    isExpanded
+                      ? 'max-h-[500px] opacity-100 mt-1'
+                      : 'max-h-0 opacity-0'
                   }`}
                 >
                   {item.subRoutes && (

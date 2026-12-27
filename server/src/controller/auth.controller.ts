@@ -11,7 +11,11 @@ import {
 } from '../config/cache.js';
 import type { User } from '../../generated/prisma/browser.js';
 import { prisma } from '../config/db.js';
-import { DEFAULT_AVATAR_URL, isBase64Image, validateImageFormat } from '../utils/constants.js';
+import {
+  DEFAULT_AVATAR_URL,
+  isBase64Image,
+  validateImageFormat,
+} from '../utils/constants.js';
 import { enqueueUserImageUpload } from '../services/queue.service.js';
 
 export const register = async (req: Request, res: Response) => {
@@ -45,8 +49,15 @@ export const register = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'All text fields are required' });
     }
 
+    if (role !== 'USER' && role !== 'ALUMNI') {
+      return res.status(403).json({
+        message:
+          'Forbidden: Public registration is only allowed for USER or ALUMNI roles.',
+      });
+    }
+
     // Validate phone number: must be 10-15 digits
-    const sanitizedPhone = String(phoneNumber).replace(/[\s\-\(\)\+]/g, '');
+    const sanitizedPhone = String(phoneNumber).replace(/[\s\-()+]/g, '');
     if (!/^\d{10,15}$/.test(sanitizedPhone)) {
       return res.status(400).json({
         message: 'Phone number must be a valid number with 10 to 15 digits.',
@@ -140,7 +151,9 @@ export const register = async (req: Request, res: Response) => {
         password: hashedPassword,
         role,
         schoolCategory,
-        phoneNumber: phoneNumber ? String(phoneNumber).replace(/[\s\-\(\)\+]/g, '') : null,
+        phoneNumber: phoneNumber
+          ? String(phoneNumber).replace(/[\s\-()+]/g, '')
+          : null,
         course: course ? String(course).trim().slice(0, 50) : null,
         batchFrom: sanitizedBatchFrom,
         batchTo: sanitizedBatchTo,
@@ -307,10 +320,36 @@ export const logout = async (req: Request, res: Response) => {
 
 export const getCurrentUser = async (req: Request, res: Response) => {
   try {
-    const user = req.user;
-    if (!user) {
+    const authUser = req.user;
+    if (!authUser) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
+
+    const profile = await prisma.user.findUnique({
+      where: { id: authUser.id },
+      select: {
+        name: true,
+        email: true,
+        phoneNumber: true,
+        course: true,
+        batchFrom: true,
+        batchTo: true,
+        isVerified: true,
+        avatarUrl: true,
+        bio: true,
+        gender: true,
+        socialLink: true,
+        isDeveloper: true,
+        developerTitle: true,
+        createdAt: true,
+      },
+    });
+
+    if (!profile) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+
+    const user = { ...authUser, ...profile };
 
     let sessionId = req.sessionId;
     if (!sessionId) {

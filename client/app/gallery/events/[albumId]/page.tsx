@@ -32,7 +32,9 @@ export async function generateMetadata({
               description:
                 album.description ||
                 `Browse photos from ${album.name} at Baba Farid Group of Institutions.`,
-              images: album.coverImageUrl ? [album.coverImageUrl] : ['/logo1.png'],
+              images: album.coverImageUrl
+                ? [album.coverImageUrl]
+                : ['/logo1.png'],
             },
           };
         }
