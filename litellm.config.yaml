@@ -1,17 +1,25 @@
 model_list:
-  - model_name: qwen3
+  - model_name: reyna
     litellm_params:
-      model: ollama_chat/qwen3
-      api_base: http://qwen3:11434
-      reasoning_effort: "none"
+      model: ollama_chat/qwen2.5:0.5b
+      api_base: http://reyna-llm:11434
       num_thread: 12
-      max_tokens: 512
-      timeout: 180
-  - model_name: openai/qwen3
+      max_tokens: 256
+      temperature: 0.4
+      timeout: 60
+  - model_name: qwen2.5:0.5b
     litellm_params:
-      model: ollama_chat/qwen3
-      api_base: http://qwen3:11434
-      reasoning_effort: "none"
+      model: ollama_chat/qwen2.5:0.5b
+      api_base: http://reyna-llm:11434
       num_thread: 12
-      max_tokens: 512
-      timeout: 180
+      max_tokens: 256
+      temperature: 0.4
+      timeout: 60
+  - model_name: openai/reyna
+    litellm_params:
+      model: ollama_chat/qwen2.5:0.5b
+      api_base: http://reyna-llm:11434
+      num_thread: 12
+      max_tokens: 256
+      temperature: 0.4
+      timeout: 60

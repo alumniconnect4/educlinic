@@ -98,18 +98,18 @@ services:
     depends_on:
       - zookeeper
 
-  qwen3:
+  reyna-llm:
     image: ollama/ollama:latest
-    container_name: qwen3
+    container_name: reyna-llm
     cpuset: "0-11"
     environment:
       - OLLAMA_KEEP_ALIVE=-1
       - OLLAMA_NUM_PARALLEL=2
       - OLLAMA_CONTEXT_LENGTH=2048
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
-      - qwen3_data:/root/.ollama
+      - reyna_llm_data:/root/.ollama
     healthcheck:
       test: ["CMD", "ollama", "list"]
       interval: 10s
@@ -118,15 +118,15 @@ services:
       start_period: 10s
     restart: unless-stopped
 
-  qwen3-init:
+  reyna-llm-init:
     image: ollama/ollama:latest
-    container_name: qwen3-init
+    container_name: reyna-llm-init
     depends_on:
-      qwen3:
+      reyna-llm:
         condition: service_healthy
     environment:
-      - OLLAMA_HOST=http://qwen3:11434
-    entrypoint: ["/bin/sh", "-c", "ollama pull qwen3"]
+      - OLLAMA_HOST=http://reyna-llm:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull qwen2.5:0.5b"]
     restart: "no"
 
   litellm:
@@ -137,7 +137,7 @@ services:
     volumes:
       - ./litellm.config.yaml:/app/config.yaml:ro
     environment:
-      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:-}
       - REDIS_HOST=${DOCKER_REDIS_HOST:-redis}
       - REDIS_PORT=${REDIS_PORT:-6379}
     command:
@@ -148,9 +148,9 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-      qwen3:
-        condition: service_healthy
+      reyna-llm-init:
+        condition: service_completed_successfully
     restart: unless-stopped
 
 volumes:
-  qwen3_data:
+  reyna_llm_data:
