@@ -48,6 +48,7 @@ describe('Policy: Role Hierarchy & Permissions', () => {
 
   it('inherits permissions hierarchically', () => {
     for (const permission of ALL_PERMISSIONS) {
+      assert.match(permission, /^[a-z]+:[a-z_]+$/);
       assert.equal(
         hasPermission(UserRole.SUPER_ADMIN, permission),
         true,

@@ -1,53 +1,53 @@
 /**
- * Central registry of all application permissions.
+ * Central registry of all application permissions in `resource:action` format.
  */
 export const Permission = {
   // Auth & Profile
-  READ_ME: 'READ_ME',
+  READ_ME: 'auth:read_me',
 
   // Users
-  READ_USER: 'READ_USER',
-  CREATE_USER: 'CREATE_USER',
-  UPDATE_PROFILE: 'UPDATE_PROFILE',
-  BLOCK_USER: 'BLOCK_USER',
+  READ_USER: 'user:read',
+  CREATE_USER: 'user:create',
+  UPDATE_PROFILE: 'user:update_profile',
+  BLOCK_USER: 'user:block',
 
   // Posts & Comments
-  READ_POST: 'READ_POST',
-  CREATE_POST: 'CREATE_POST',
-  LIKE_POST: 'LIKE_POST',
-  COMMENT_POST: 'COMMENT_POST',
-  DELETE_POST: 'DELETE_POST',
+  READ_POST: 'post:read',
+  CREATE_POST: 'post:create',
+  LIKE_POST: 'post:like',
+  COMMENT_POST: 'post:comment',
+  DELETE_POST: 'post:delete',
 
   // Follow
-  READ_FOLLOW: 'READ_FOLLOW',
-  MANAGE_FOLLOW: 'MANAGE_FOLLOW',
+  READ_FOLLOW: 'follow:read',
+  MANAGE_FOLLOW: 'follow:manage',
 
   // Chat
-  ACCESS_CHAT: 'ACCESS_CHAT',
+  ACCESS_CHAT: 'chat:access',
 
   // Events
-  READ_EVENT: 'READ_EVENT',
-  REGISTER_EVENT: 'REGISTER_EVENT',
-  CREATE_EVENT: 'CREATE_EVENT',
-  UPDATE_EVENT: 'UPDATE_EVENT',
-  DELETE_EVENT: 'DELETE_EVENT',
-  MANAGE_EVENT_REGISTRATIONS: 'MANAGE_EVENT_REGISTRATIONS',
+  READ_EVENT: 'event:read',
+  REGISTER_EVENT: 'event:register',
+  CREATE_EVENT: 'event:create',
+  UPDATE_EVENT: 'event:update',
+  DELETE_EVENT: 'event:delete',
+  MANAGE_EVENT_REGISTRATIONS: 'event:manage_registrations',
 
   // Gallery
-  READ_GALLERY: 'READ_GALLERY',
-  CREATE_GALLERY: 'CREATE_GALLERY',
-  UPDATE_GALLERY: 'UPDATE_GALLERY',
-  DELETE_GALLERY: 'DELETE_GALLERY',
-  MANAGE_GALLERY_IMAGES: 'MANAGE_GALLERY_IMAGES',
+  READ_GALLERY: 'gallery:read',
+  CREATE_GALLERY: 'gallery:create',
+  UPDATE_GALLERY: 'gallery:update',
+  DELETE_GALLERY: 'gallery:delete',
+  MANAGE_GALLERY_IMAGES: 'gallery:manage_images',
 
   // Admin Portal
-  MANAGE_ADMIN_PROFILE: 'MANAGE_ADMIN_PROFILE',
-  CREATE_SUPERADMIN: 'CREATE_SUPERADMIN',
-  MANAGE_ADMINS: 'MANAGE_ADMINS',
-  MANAGE_USERS: 'MANAGE_USERS',
-  MANAGE_PENDING_REQUESTS: 'MANAGE_PENDING_REQUESTS',
-  VIEW_ANALYTICS: 'VIEW_ANALYTICS',
-  MANAGE_TICKETS: 'MANAGE_TICKETS',
+  MANAGE_ADMIN_PROFILE: 'admin:manage_profile',
+  CREATE_SUPERADMIN: 'admin:create_superadmin',
+  MANAGE_ADMINS: 'admin:manage_admins',
+  MANAGE_USERS: 'admin:manage_users',
+  MANAGE_PENDING_REQUESTS: 'admin:manage_pending_requests',
+  VIEW_ANALYTICS: 'admin:view_analytics',
+  MANAGE_TICKETS: 'admin:manage_tickets',
 } as const;
 
 export type PermissionType = (typeof Permission)[keyof typeof Permission];
