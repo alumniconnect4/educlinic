@@ -320,10 +320,36 @@ export const logout = async (req: Request, res: Response) => {
 
 export const getCurrentUser = async (req: Request, res: Response) => {
   try {
-    const user = req.user;
-    if (!user) {
+    const authUser = req.user;
+    if (!authUser) {
       return res.status(401).json({ message: 'Unauthorized' });
     }
+
+    const profile = await prisma.user.findUnique({
+      where: { id: authUser.id },
+      select: {
+        name: true,
+        email: true,
+        phoneNumber: true,
+        course: true,
+        batchFrom: true,
+        batchTo: true,
+        isVerified: true,
+        avatarUrl: true,
+        bio: true,
+        gender: true,
+        socialLink: true,
+        isDeveloper: true,
+        developerTitle: true,
+        createdAt: true,
+      },
+    });
+
+    if (!profile) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+
+    const user = { ...authUser, ...profile };
 
     let sessionId = req.sessionId;
     if (!sessionId) {

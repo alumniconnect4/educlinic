@@ -2,33 +2,13 @@ import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../config/db.js';
 import { env } from '../config/env.js';
-import { getSession } from '../config/cache.js';
+import { getCache, getSession, setCache } from '../config/cache.js';
 import type { User } from '../../generated/prisma/browser.js';
 import { type UserRole as UserRoleEnum } from '../../generated/prisma/enums.js';
 import { ROLE_PERMISSIONS, getRoleLevel } from '../policy/role.js';
 import type { PermissionType } from '../policy/permission.js';
 
-export type AuthenticatedUser = Pick<
-  User,
-  | 'id'
-  | 'name'
-  | 'email'
-  | 'role'
-  | 'schoolCategory'
-  | 'phoneNumber'
-  | 'course'
-  | 'batchFrom'
-  | 'batchTo'
-  | 'isVerified'
-  | 'bio'
-  | 'gender'
-  | 'socialLink'
-  | 'createdAt'
-> & {
-  avatarUrl?: string | null;
-  isDeveloper?: boolean;
-  developerTitle?: string | null;
-};
+export type AuthenticatedUser = Pick<User, 'id' | 'role' | 'schoolCategory'>;
 
 declare global {
   namespace Express {
@@ -124,32 +104,25 @@ export const authenticate = async (
       return;
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        schoolCategory: true,
-        phoneNumber: true,
-        course: true,
-        batchFrom: true,
-        batchTo: true,
-        isVerified: true,
-        avatarUrl: true,
-        bio: true,
-        gender: true,
-        socialLink: true,
-        isDeveloper: true,
-        developerTitle: true,
-        createdAt: true,
-      },
-    });
+    const cacheKey = `user:auth:${userId}`;
+    let user = await getCache<AuthenticatedUser>(cacheKey);
 
     if (!user) {
-      res.status(401).json({ message: 'Unauthorized' });
-      return;
+      user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          role: true,
+          schoolCategory: true,
+        },
+      });
+
+      if (!user) {
+        res.status(401).json({ message: 'Unauthorized' });
+        return;
+      }
+
+      await setCache(cacheKey, user);
     }
 
     const userRole = user.role as UserRoleEnum;
